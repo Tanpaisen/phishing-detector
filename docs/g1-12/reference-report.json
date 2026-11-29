@@ -1,0 +1,851 @@
+{
+  "domain_and_sample_disjointness_checked": true,
+  "external_holdout_file_opened": false,
+  "feature_schemas": {
+    "baseline": {
+      "base_version": "url-lexical-v1",
+      "dtype": "float64",
+      "extension_definitions": {
+        "hostname": "ASCII IDNA hostname from frozen inspector; IP hosts get five zeros. Dot-separated nonempty labels. Only a leading www label in the PSL subdomain is removed for depth. Ratios use full ASCII hostname length including dots; ASCII digits only.",
+        "path_query": "Original path/query, no percent decoding or Unicode normalization. Segments: nonempty slash-separated path parts. Fields: nonempty ampersand-separated query parts, including flags and repeated keys. Semicolon is not a separator. Encoded ratio = 3 * count of valid %HH triplets / original component length; empty component gives zero."
+      },
+      "feature_names": [
+        "url_length",
+        "hostname_length",
+        "subdomain_count",
+        "digit_count",
+        "is_ip",
+        "is_https",
+        "path_length",
+        "query_length",
+        "fragment_length",
+        "hyphen_count",
+        "dot_count",
+        "slash_count",
+        "equals_count",
+        "ampersand_count",
+        "percent_escape_count",
+        "has_query",
+        "has_fragment",
+        "has_explicit_port"
+      ],
+      "input": "Original input_url, not normalized_url; outer ASCII spaces removed by the inspector.",
+      "length_unit": "Python Unicode code points; encoded percent sequences are not decoded.",
+      "missing_policy": "Reject invalid URL; no imputation.",
+      "preprocessing_version": "url-inspection-v1",
+      "version": "url-lexical-v1"
+    },
+    "baseline_plus_path_query": {
+      "base_version": "url-lexical-v1",
+      "dtype": "float64",
+      "extension_definitions": {
+        "hostname": "ASCII IDNA hostname from frozen inspector; IP hosts get five zeros. Dot-separated nonempty labels. Only a leading www label in the PSL subdomain is removed for depth. Ratios use full ASCII hostname length including dots; ASCII digits only.",
+        "path_query": "Original path/query, no percent decoding or Unicode normalization. Segments: nonempty slash-separated path parts. Fields: nonempty ampersand-separated query parts, including flags and repeated keys. Semicolon is not a separator. Encoded ratio = 3 * count of valid %HH triplets / original component length; empty component gives zero."
+      },
+      "feature_names": [
+        "url_length",
+        "hostname_length",
+        "subdomain_count",
+        "digit_count",
+        "is_ip",
+        "is_https",
+        "path_length",
+        "query_length",
+        "fragment_length",
+        "hyphen_count",
+        "dot_count",
+        "slash_count",
+        "equals_count",
+        "ampersand_count",
+        "percent_escape_count",
+        "has_query",
+        "has_fragment",
+        "has_explicit_port",
+        "path_segment_count",
+        "path_max_segment_length",
+        "query_field_count",
+        "path_percent_encoded_ratio",
+        "query_percent_encoded_ratio"
+      ],
+      "input": "Original input_url, not normalized_url; outer ASCII spaces removed by the inspector.",
+      "length_unit": "Python Unicode code points; encoded percent sequences are not decoded.",
+      "missing_policy": "Reject invalid URL; no imputation.",
+      "preprocessing_version": "url-inspection-v1",
+      "version": "url-structural-extensions-v1:baseline_plus_path_query"
+    }
+  },
+  "labels_changed": false,
+  "limitations": [
+    "Exact equality only; near vectors, model binning and model capacity are not audited.",
+    "A mixed-label vector is not proof of incorrect labeling. Different URLs can have the same structural features.",
+    "Minimum errors are descriptive on this observed cohort for a deterministic binary rule using ONLY these features.",
+    "This is not an estimate of Bayes error, future performance, or a recall ceiling at a chosen FPR.",
+    "Feature overlap is not URL/domain overlap and does not by itself prove data leakage.",
+    "Unweighted row counts; historical labels and previously observed validation; no label correction or model selection."
+  ],
+  "model_fit_performed": false,
+  "protocol": {
+    "change_labels": false,
+    "cohorts": [
+      "phiusiil_train",
+      "external_train",
+      "phiusiil_validation",
+      "external_reused_validation"
+    ],
+    "counting": "unweighted rows, preserving multiplicity",
+    "equality_rule": "finite nonnegative float64; signed zero canonicalized; big-endian bytes; no rounding or hash grouping",
+    "fit_models": false,
+    "interpretation": "descriptive representation ambiguity, not proof of label errors or future performance ceiling",
+    "minimum_errors_definition": "sum(min(n0,n1)) over exact vector groups within the explicitly named cohort",
+    "read_final_test_or_holdout": false,
+    "representations": [
+      "baseline",
+      "baseline_plus_path_query"
+    ],
+    "version": "url-feature-collision-audit-v1"
+  },
+  "protocol_sha256": "40eb296368028b11c89f5388e34e060f17de69181e83a24c220c1311370ba430",
+  "raw_urls_exported": false,
+  "results": {
+    "baseline": {
+      "cohorts": {
+        "external_reused_validation": {
+          "distinct_feature_vectors": 731,
+          "empirical_min_error_rate_one_binary_label_per_vector": 0.007945516458569807,
+          "empirical_min_errors_one_binary_label_per_vector": 7,
+          "labels": {
+            "0": 472,
+            "1": 409
+          },
+          "mixed_label_rows_by_label": {
+            "0": 15,
+            "1": 7
+          },
+          "mixed_label_vectors": 7,
+          "repeated_vectors": 66,
+          "rows": 881,
+          "rows_in_mixed_label_vectors": 22,
+          "rows_in_repeated_vectors": 216
+        },
+        "external_train": {
+          "distinct_feature_vectors": 2827,
+          "empirical_min_error_rate_one_binary_label_per_vector": 0.02329991872121376,
+          "empirical_min_errors_one_binary_label_per_vector": 86,
+          "labels": {
+            "0": 1781,
+            "1": 1910
+          },
+          "mixed_label_rows_by_label": {
+            "0": 300,
+            "1": 105
+          },
+          "mixed_label_vectors": 72,
+          "repeated_vectors": 296,
+          "rows": 3691,
+          "rows_in_mixed_label_vectors": 405,
+          "rows_in_repeated_vectors": 1160
+        },
+        "phiusiil_train": {
+          "distinct_feature_vectors": 20623,
+          "empirical_min_error_rate_one_binary_label_per_vector": 0.003142317763838987,
+          "empirical_min_errors_one_binary_label_per_vector": 516,
+          "labels": {
+            "0": 94395,
+            "1": 69815
+          },
+          "mixed_label_rows_by_label": {
+            "0": 85055,
+            "1": 548
+          },
+          "mixed_label_vectors": 168,
+          "repeated_vectors": 5387,
+          "rows": 164210,
+          "rows_in_mixed_label_vectors": 85603,
+          "rows_in_repeated_vectors": 148974
+        },
+        "phiusiil_validation": {
+          "distinct_feature_vectors": 6352,
+          "empirical_min_error_rate_one_binary_label_per_vector": 0.0032113220416050926,
+          "empirical_min_errors_one_binary_label_per_vector": 113,
+          "labels": {
+            "0": 20228,
+            "1": 14960
+          },
+          "mixed_label_rows_by_label": {
+            "0": 16478,
+            "1": 115
+          },
+          "mixed_label_vectors": 62,
+          "repeated_vectors": 1606,
+          "rows": 35188,
+          "rows_in_mixed_label_vectors": 16593,
+          "rows_in_repeated_vectors": 30442
+        }
+      },
+      "cross_source_train": {
+        "left_rows_in_opposite_label_shared_vectors": 43733,
+        "left_rows_in_shared_vectors": 50865,
+        "right_rows_in_opposite_label_shared_vectors": 887,
+        "right_rows_in_shared_vectors": 1106,
+        "shared_distinct_vectors": 462,
+        "shared_vectors_with_opposite_labels": 270
+      },
+      "cross_source_validation": {
+        "left_rows_in_opposite_label_shared_vectors": 3127,
+        "left_rows_in_shared_vectors": 3495,
+        "right_rows_in_opposite_label_shared_vectors": 158,
+        "right_rows_in_shared_vectors": 190,
+        "shared_distinct_vectors": 116,
+        "shared_vectors_with_opposite_labels": 85
+      },
+      "pooled_train": {
+        "distinct_feature_vectors": 22988,
+        "empirical_min_error_rate_one_binary_label_per_vector": 0.007563981155561909,
+        "empirical_min_errors_one_binary_label_per_vector": 1270,
+        "labels": {
+          "0": 96176,
+          "1": 71725
+        },
+        "mixed_label_rows_by_label": {
+          "0": 85850,
+          "1": 13160
+        },
+        "mixed_label_vectors": 434,
+        "repeated_vectors": 5627,
+        "rows": 167901,
+        "rows_in_mixed_label_vectors": 99010,
+        "rows_in_repeated_vectors": 150540
+      },
+      "pooled_validation": {
+        "distinct_feature_vectors": 6967,
+        "empirical_min_error_rate_one_binary_label_per_vector": 0.0064875654994593695,
+        "empirical_min_errors_one_binary_label_per_vector": 234,
+        "labels": {
+          "0": 20700,
+          "1": 15369
+        },
+        "mixed_label_rows_by_label": {
+          "0": 16628,
+          "1": 739
+        },
+        "mixed_label_vectors": 143,
+        "repeated_vectors": 1675,
+        "rows": 36069,
+        "rows_in_mixed_label_vectors": 17367,
+        "rows_in_repeated_vectors": 30777
+      },
+      "validation_to_train": {
+        "external_reused_validation": {
+          "external_train": {
+            "categories": {
+              "train_mixed_labels": {
+                "labels": {
+                  "0": 60,
+                  "1": 4
+                },
+                "rows": 64
+              },
+              "train_opposite_label_only": {
+                "labels": {
+                  "0": 7,
+                  "1": 12
+                },
+                "rows": 19
+              },
+              "train_same_label_only": {
+                "labels": {
+                  "0": 99,
+                  "1": 25
+                },
+                "rows": 124
+              },
+              "unseen_vector": {
+                "labels": {
+                  "0": 306,
+                  "1": 368
+                },
+                "rows": 674
+              }
+            },
+            "matched_validation_rows": 207,
+            "shared_distinct_vectors": 126,
+            "validation_rows": 881
+          },
+          "phiusiil_train": {
+            "categories": {
+              "train_mixed_labels": {
+                "labels": {
+                  "0": 3,
+                  "1": 1
+                },
+                "rows": 4
+              },
+              "train_opposite_label_only": {
+                "labels": {
+                  "0": 193,
+                  "1": 0
+                },
+                "rows": 193
+              },
+              "train_same_label_only": {
+                "labels": {
+                  "0": 1,
+                  "1": 69
+                },
+                "rows": 70
+              },
+              "unseen_vector": {
+                "labels": {
+                  "0": 275,
+                  "1": 339
+                },
+                "rows": 614
+              }
+            },
+            "matched_validation_rows": 267,
+            "shared_distinct_vectors": 169,
+            "validation_rows": 881
+          },
+          "pooled_train": {
+            "categories": {
+              "train_mixed_labels": {
+                "labels": {
+                  "0": 140,
+                  "1": 16
+                },
+                "rows": 156
+              },
+              "train_opposite_label_only": {
+                "labels": {
+                  "0": 60,
+                  "1": 1
+                },
+                "rows": 61
+              },
+              "train_same_label_only": {
+                "labels": {
+                  "0": 21,
+                  "1": 67
+                },
+                "rows": 88
+              },
+              "unseen_vector": {
+                "labels": {
+                  "0": 251,
+                  "1": 325
+                },
+                "rows": 576
+              }
+            },
+            "matched_validation_rows": 305,
+            "shared_distinct_vectors": 201,
+            "validation_rows": 881
+          }
+        },
+        "phiusiil_validation": {
+          "external_train": {
+            "categories": {
+              "train_mixed_labels": {
+                "labels": {
+                  "0": 0,
+                  "1": 557
+                },
+                "rows": 557
+              },
+              "train_opposite_label_only": {
+                "labels": {
+                  "0": 2291,
+                  "1": 1983
+                },
+                "rows": 4274
+              },
+              "train_same_label_only": {
+                "labels": {
+                  "0": 5024,
+                  "1": 910
+                },
+                "rows": 5934
+              },
+              "unseen_vector": {
+                "labels": {
+                  "0": 12913,
+                  "1": 11510
+                },
+                "rows": 24423
+              }
+            },
+            "matched_validation_rows": 10765,
+            "shared_distinct_vectors": 305,
+            "validation_rows": 35188
+          },
+          "phiusiil_train": {
+            "categories": {
+              "train_mixed_labels": {
+                "labels": {
+                  "0": 18284,
+                  "1": 109
+                },
+                "rows": 18393
+              },
+              "train_opposite_label_only": {
+                "labels": {
+                  "0": 3,
+                  "1": 18
+                },
+                "rows": 21
+              },
+              "train_same_label_only": {
+                "labels": {
+                  "0": 1910,
+                  "1": 9927
+                },
+                "rows": 11837
+              },
+              "unseen_vector": {
+                "labels": {
+                  "0": 31,
+                  "1": 4906
+                },
+                "rows": 4937
+              }
+            },
+            "matched_validation_rows": 30251,
+            "shared_distinct_vectors": 2550,
+            "validation_rows": 35188
+          },
+          "pooled_train": {
+            "categories": {
+              "train_mixed_labels": {
+                "labels": {
+                  "0": 18284,
+                  "1": 2617
+                },
+                "rows": 20901
+              },
+              "train_opposite_label_only": {
+                "labels": {
+                  "0": 3,
+                  "1": 32
+                },
+                "rows": 35
+              },
+              "train_same_label_only": {
+                "labels": {
+                  "0": 1910,
+                  "1": 7437
+                },
+                "rows": 9347
+              },
+              "unseen_vector": {
+                "labels": {
+                  "0": 31,
+                  "1": 4874
+                },
+                "rows": 4905
+              }
+            },
+            "matched_validation_rows": 30283,
+            "shared_distinct_vectors": 2580,
+            "validation_rows": 35188
+          }
+        }
+      }
+    },
+    "baseline_plus_path_query": {
+      "cohorts": {
+        "external_reused_validation": {
+          "distinct_feature_vectors": 731,
+          "empirical_min_error_rate_one_binary_label_per_vector": 0.007945516458569807,
+          "empirical_min_errors_one_binary_label_per_vector": 7,
+          "labels": {
+            "0": 472,
+            "1": 409
+          },
+          "mixed_label_rows_by_label": {
+            "0": 15,
+            "1": 7
+          },
+          "mixed_label_vectors": 7,
+          "repeated_vectors": 66,
+          "rows": 881,
+          "rows_in_mixed_label_vectors": 22,
+          "rows_in_repeated_vectors": 216
+        },
+        "external_train": {
+          "distinct_feature_vectors": 2840,
+          "empirical_min_error_rate_one_binary_label_per_vector": 0.022758060146301815,
+          "empirical_min_errors_one_binary_label_per_vector": 84,
+          "labels": {
+            "0": 1781,
+            "1": 1910
+          },
+          "mixed_label_rows_by_label": {
+            "0": 298,
+            "1": 103
+          },
+          "mixed_label_vectors": 70,
+          "repeated_vectors": 284,
+          "rows": 3691,
+          "rows_in_mixed_label_vectors": 401,
+          "rows_in_repeated_vectors": 1135
+        },
+        "phiusiil_train": {
+          "distinct_feature_vectors": 20756,
+          "empirical_min_error_rate_one_binary_label_per_vector": 0.003142317763838987,
+          "empirical_min_errors_one_binary_label_per_vector": 516,
+          "labels": {
+            "0": 94395,
+            "1": 69815
+          },
+          "mixed_label_rows_by_label": {
+            "0": 85055,
+            "1": 548
+          },
+          "mixed_label_vectors": 168,
+          "repeated_vectors": 5293,
+          "rows": 164210,
+          "rows_in_mixed_label_vectors": 85603,
+          "rows_in_repeated_vectors": 148747
+        },
+        "phiusiil_validation": {
+          "distinct_feature_vectors": 6362,
+          "empirical_min_error_rate_one_binary_label_per_vector": 0.0032113220416050926,
+          "empirical_min_errors_one_binary_label_per_vector": 113,
+          "labels": {
+            "0": 20228,
+            "1": 14960
+          },
+          "mixed_label_rows_by_label": {
+            "0": 16478,
+            "1": 115
+          },
+          "mixed_label_vectors": 62,
+          "repeated_vectors": 1598,
+          "rows": 35188,
+          "rows_in_mixed_label_vectors": 16593,
+          "rows_in_repeated_vectors": 30424
+        }
+      },
+      "cross_source_train": {
+        "left_rows_in_opposite_label_shared_vectors": 43705,
+        "left_rows_in_shared_vectors": 50814,
+        "right_rows_in_opposite_label_shared_vectors": 864,
+        "right_rows_in_shared_vectors": 1064,
+        "shared_distinct_vectors": 425,
+        "shared_vectors_with_opposite_labels": 251
+      },
+      "cross_source_validation": {
+        "left_rows_in_opposite_label_shared_vectors": 3126,
+        "left_rows_in_shared_vectors": 3493,
+        "right_rows_in_opposite_label_shared_vectors": 157,
+        "right_rows_in_shared_vectors": 188,
+        "shared_distinct_vectors": 114,
+        "shared_vectors_with_opposite_labels": 84
+      },
+      "pooled_train": {
+        "distinct_feature_vectors": 23171,
+        "empirical_min_error_rate_one_binary_label_per_vector": 0.00742699567006748,
+        "empirical_min_errors_one_binary_label_per_vector": 1247,
+        "labels": {
+          "0": 96176,
+          "1": 71725
+        },
+        "mixed_label_rows_by_label": {
+          "0": 85825,
+          "1": 13130
+        },
+        "mixed_label_vectors": 413,
+        "repeated_vectors": 5497,
+        "rows": 167901,
+        "rows_in_mixed_label_vectors": 98955,
+        "rows_in_repeated_vectors": 150227
+      },
+      "pooled_validation": {
+        "distinct_feature_vectors": 6979,
+        "empirical_min_error_rate_one_binary_label_per_vector": 0.006459840860572791,
+        "empirical_min_errors_one_binary_label_per_vector": 233,
+        "labels": {
+          "0": 20700,
+          "1": 15369
+        },
+        "mixed_label_rows_by_label": {
+          "0": 16627,
+          "1": 738
+        },
+        "mixed_label_vectors": 142,
+        "repeated_vectors": 1665,
+        "rows": 36069,
+        "rows_in_mixed_label_vectors": 17365,
+        "rows_in_repeated_vectors": 30755
+      },
+      "validation_to_train": {
+        "external_reused_validation": {
+          "external_train": {
+            "categories": {
+              "train_mixed_labels": {
+                "labels": {
+                  "0": 60,
+                  "1": 4
+                },
+                "rows": 64
+              },
+              "train_opposite_label_only": {
+                "labels": {
+                  "0": 6,
+                  "1": 12
+                },
+                "rows": 18
+              },
+              "train_same_label_only": {
+                "labels": {
+                  "0": 91,
+                  "1": 22
+                },
+                "rows": 113
+              },
+              "unseen_vector": {
+                "labels": {
+                  "0": 315,
+                  "1": 371
+                },
+                "rows": 686
+              }
+            },
+            "matched_validation_rows": 195,
+            "shared_distinct_vectors": 118,
+            "validation_rows": 881
+          },
+          "phiusiil_train": {
+            "categories": {
+              "train_mixed_labels": {
+                "labels": {
+                  "0": 3,
+                  "1": 1
+                },
+                "rows": 4
+              },
+              "train_opposite_label_only": {
+                "labels": {
+                  "0": 169,
+                  "1": 0
+                },
+                "rows": 169
+              },
+              "train_same_label_only": {
+                "labels": {
+                  "0": 1,
+                  "1": 61
+                },
+                "rows": 62
+              },
+              "unseen_vector": {
+                "labels": {
+                  "0": 299,
+                  "1": 347
+                },
+                "rows": 646
+              }
+            },
+            "matched_validation_rows": 235,
+            "shared_distinct_vectors": 155,
+            "validation_rows": 881
+          },
+          "pooled_train": {
+            "categories": {
+              "train_mixed_labels": {
+                "labels": {
+                  "0": 140,
+                  "1": 16
+                },
+                "rows": 156
+              },
+              "train_opposite_label_only": {
+                "labels": {
+                  "0": 35,
+                  "1": 1
+                },
+                "rows": 36
+              },
+              "train_same_label_only": {
+                "labels": {
+                  "0": 13,
+                  "1": 56
+                },
+                "rows": 69
+              },
+              "unseen_vector": {
+                "labels": {
+                  "0": 284,
+                  "1": 336
+                },
+                "rows": 620
+              }
+            },
+            "matched_validation_rows": 261,
+            "shared_distinct_vectors": 179,
+            "validation_rows": 881
+          }
+        },
+        "phiusiil_validation": {
+          "external_train": {
+            "categories": {
+              "train_mixed_labels": {
+                "labels": {
+                  "0": 0,
+                  "1": 557
+                },
+                "rows": 557
+              },
+              "train_opposite_label_only": {
+                "labels": {
+                  "0": 2291,
+                  "1": 1975
+                },
+                "rows": 4266
+              },
+              "train_same_label_only": {
+                "labels": {
+                  "0": 5024,
+                  "1": 905
+                },
+                "rows": 5929
+              },
+              "unseen_vector": {
+                "labels": {
+                  "0": 12913,
+                  "1": 11523
+                },
+                "rows": 24436
+              }
+            },
+            "matched_validation_rows": 10752,
+            "shared_distinct_vectors": 295,
+            "validation_rows": 35188
+          },
+          "phiusiil_train": {
+            "categories": {
+              "train_mixed_labels": {
+                "labels": {
+                  "0": 18284,
+                  "1": 109
+                },
+                "rows": 18393
+              },
+              "train_opposite_label_only": {
+                "labels": {
+                  "0": 3,
+                  "1": 18
+                },
+                "rows": 21
+              },
+              "train_same_label_only": {
+                "labels": {
+                  "0": 1910,
+                  "1": 9897
+                },
+                "rows": 11807
+              },
+              "unseen_vector": {
+                "labels": {
+                  "0": 31,
+                  "1": 4936
+                },
+                "rows": 4967
+              }
+            },
+            "matched_validation_rows": 30221,
+            "shared_distinct_vectors": 2521,
+            "validation_rows": 35188
+          },
+          "pooled_train": {
+            "categories": {
+              "train_mixed_labels": {
+                "labels": {
+                  "0": 18284,
+                  "1": 2611
+                },
+                "rows": 20895
+              },
+              "train_opposite_label_only": {
+                "labels": {
+                  "0": 3,
+                  "1": 30
+                },
+                "rows": 33
+              },
+              "train_same_label_only": {
+                "labels": {
+                  "0": 1910,
+                  "1": 7411
+                },
+                "rows": 9321
+              },
+              "unseen_vector": {
+                "labels": {
+                  "0": 31,
+                  "1": 4908
+                },
+                "rows": 4939
+              }
+            },
+            "matched_validation_rows": 30249,
+            "shared_distinct_vectors": 2547,
+            "validation_rows": 35188
+          }
+        }
+      }
+    }
+  },
+  "runtime": {
+    "packages": {
+      "idna": "3.20",
+      "joblib": "1.5.3",
+      "numpy": "2.3.5",
+      "scikit-learn": "1.8.0",
+      "scipy": "1.17.0",
+      "threadpoolctl": "3.6.0",
+      "tldextract": "5.3.0"
+    },
+    "python_version": "3.12.14"
+  },
+  "splits": {
+    "external_reused_validation": {
+      "groups": 627,
+      "labels": {
+        "0": 472,
+        "1": 409
+      },
+      "rows": 881
+    },
+    "external_train": {
+      "groups": 2620,
+      "labels": {
+        "0": 1781,
+        "1": 1910
+      },
+      "rows": 3691
+    },
+    "phiusiil_train": {
+      "fraction": 0.7000021314235778,
+      "groups": 138380,
+      "labels": {
+        "0": 94395,
+        "1": 69815
+      },
+      "rows": 164210
+    },
+    "phiusiil_validation": {
+      "fraction": 0.1500010657117889,
+      "groups": 29652,
+      "labels": {
+        "0": 20228,
+        "1": 14960
+      },
+      "rows": 35188
+    }
+  },
+  "stage": "G1.12",
+  "status": "FEATURE_REPRESENTATION_AUDIT_ONLY",
+  "test_file_opened": false,
+  "version": "url-feature-collision-audit-v1"
+}

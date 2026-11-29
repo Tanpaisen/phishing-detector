@@ -1,0 +1,20 @@
+{
+  "change_labels": false,
+  "cohorts": [
+    "phiusiil_train",
+    "external_train",
+    "phiusiil_validation",
+    "external_reused_validation"
+  ],
+  "counting": "unweighted rows, preserving multiplicity",
+  "equality_rule": "finite nonnegative float64; signed zero canonicalized; big-endian bytes; no rounding or hash grouping",
+  "fit_models": false,
+  "interpretation": "descriptive representation ambiguity, not proof of label errors or future performance ceiling",
+  "minimum_errors_definition": "sum(min(n0,n1)) over exact vector groups within the explicitly named cohort",
+  "read_final_test_or_holdout": false,
+  "representations": [
+    "baseline",
+    "baseline_plus_path_query"
+  ],
+  "version": "url-feature-collision-audit-v1"
+}

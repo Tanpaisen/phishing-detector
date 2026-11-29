@@ -1,0 +1,12 @@
+{
+  "stage": "G1.12",
+  "date": "2026-11-26",
+  "training_tests_passed": 92,
+  "new_tests": 10,
+  "reference_run": "completed",
+  "reference_accounting_checks_passed": 20,
+  "model_fit_performed": false,
+  "labels_changed": false,
+  "test_or_holdout_evaluated": false,
+  "windows_run": "pending"
+}

@@ -1,0 +1,22 @@
+{
+  "code_sha256": {
+    "audit_url_feature_collisions.py": "22284d42660051e081599a49375a7cfe2f094a2bea1a1a73b1a1f5de3094066c",
+    "collect_url_validation_scores.py": "5f1ffef2071164cdf27d4c89ea668b03ff1b9e41f034e9cda1d5632617c9a53a",
+    "train_url_feature_experiments.py": "4bf487b41358ee748d72340c6afbb71263f5bcd6eac7a0a888a57ae83e904dd3",
+    "url_feature_extensions.py": "cb770c39e424261ca8e42584756f3bb670d5c27f86e1959450a2f19348e224b4"
+  },
+  "files": {
+    "protocol.json": "40eb296368028b11c89f5388e34e060f17de69181e83a24c220c1311370ba430",
+    "report.json": "636e1dfb428653844be02d25cd916ec34ed56b283af9a12fbd7487bceb1437f9"
+  },
+  "inputs": {
+    "baseline": "0f9c2e5e46c94db094d324b068ca3ab3da027bacb99f5512e6f04c265197a83a",
+    "dataset": "a5f2d1e4e9d028d7ea3f6724d59fac175337c4c3826df8996068b6a32c1f3400",
+    "external": "cd5b120bddf103a9c2e620fafa74f88b7dda8271ba7721d60558ee45ed7f9e88",
+    "g16": "af1c53ac0733a1e8d6daeeb79da969096ed2e5572f9f42f72e4e4e855fed4bb8",
+    "g18": "607313a9190a1942781f6f3da17817be6209841560eb4c56e50b31f8abdf5206"
+  },
+  "primary_sha256": "21093e2902e5441c86a6daf95e86e7c332046e477fdf109a579d7bd81e586d6c",
+  "protocol_sha256": "40eb296368028b11c89f5388e34e060f17de69181e83a24c220c1311370ba430",
+  "version": "url-feature-collision-audit-v1"
+}
