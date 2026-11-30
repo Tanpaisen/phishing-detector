@@ -1,0 +1,45 @@
+{
+  "classifier_params": {
+    "C": 1.0,
+    "class_weight": null,
+    "dual": false,
+    "fit_intercept": true,
+    "intercept_scaling": 1.0,
+    "l1_ratio": 0.0,
+    "max_iter": 1000,
+    "random_state": 42,
+    "solver": "liblinear",
+    "tol": 0.0001
+  },
+  "convergence_warning": "fail without publication; no automatic retuning",
+  "hyperparameter_search": false,
+  "idf_weighting": "unweighted document counts on TRAIN only; sample weights apply to classifier only",
+  "model_export": false,
+  "primary_empirical_fpr_cap": "0.01",
+  "primary_endpoint": "minimum recall across both sources at each models joint-source 1% empirical FPR cap",
+  "reference_scenario": "baseline_plus_path_query",
+  "secondary_empirical_fpr_cap": "0.05",
+  "sparse_representation": "CSR float64; no densification; max_features limits final vocabulary, not peak construction memory",
+  "test_holdout_allowed": false,
+  "text_rule": "frozen inspector normalized_url; ASCII IDNA hostname and scheme normalization; no global lowercasing, decoding or fragment removal; sklearn char analyzer whitespace handling",
+  "training_weighting": "G1.6 four source-class cells with equal total N/4; no extra class_weight",
+  "vectorizer_params": {
+    "analyzer": "char",
+    "binary": false,
+    "lowercase": false,
+    "max_df": 1.0,
+    "max_features": 50000,
+    "min_df": 2,
+    "ngram_range": [
+      3,
+      5
+    ],
+    "norm": "l2",
+    "smooth_idf": true,
+    "strip_accents": null,
+    "sublinear_tf": true,
+    "use_idf": true
+  },
+  "version": "url-character-lr-comparison-v1",
+  "vocabulary_fit_role": "TRAIN_ONLY"
+}

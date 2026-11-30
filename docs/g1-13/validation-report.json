@@ -1,0 +1,34 @@
+{
+  "stage": "G1.13",
+  "checked_at": "2026-11-29",
+  "environment": "Linux reference; Python 3.12.14; pinned project dependencies",
+  "training_tests": {
+    "command": "python -m unittest discover -s services/training/tests -v",
+    "passed": 104,
+    "failed": 0,
+    "seconds": 46.216
+  },
+  "new_tests": 12,
+  "windows_execution": "PENDING_USER_RUN",
+  "checks": [
+    "TF-IDF vocabulary and IDF fit TRAIN only",
+    "Sparse input without densification",
+    "Validation zero-feature rows reported",
+    "Classifier receives frozen source-class sample weights",
+    "ConvergenceWarning stops publication",
+    "RF reproduction before character fitting",
+    "Checksums and protocol mismatch block execution",
+    "No final test/holdout reads, network access, pickle loading or model export in integration test",
+    "Separate-source FPR budgets respected",
+    "No overwrite of prior output"
+  ],
+  "reference_experiment": {
+    "completed": true,
+    "train_rows": 167901,
+    "rf_reproduced_g18": true,
+    "character_converged": true,
+    "vocabulary_size": 50000,
+    "final_test_read": false,
+    "external_holdout_read": false
+  }
+}
