@@ -1,0 +1,19 @@
+{
+  "stage": "G1.13 vocabulary audit",
+  "date": "2026-11-30",
+  "training_tests_passed": 112,
+  "new_tests": 8,
+  "failed": 0,
+  "test_seconds": 57.159,
+  "windows_audit": "PENDING_USER_RUN",
+  "checks": [
+    "Default sklearn output unchanged",
+    "Stable lexical tie selection",
+    "TRAIN order-independent term/TF/DF digest",
+    "Multiplicity preserved",
+    "DF filtering and no truncation",
+    "Checksum failure stops before vectorization",
+    "No classifier fit/network/final-set access in integration test",
+    "No overwrite"
+  ]
+}

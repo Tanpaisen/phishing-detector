@@ -1,0 +1,56 @@
+{
+  "classifier_fit": false,
+  "details": {
+    "boundary_slots": 1469,
+    "boundary_term_frequency": 27,
+    "boundary_tie_candidates": 1723,
+    "default_boundary_selected": 1469,
+    "default_idf_sha256": "43448bd75fbe372476bf3477a778c7d3b726898da00dc6c5e9c36c926fa8a131",
+    "default_vocabulary_sha256": "7ba74e5949bb8a3e1c2ac423b2ae1151748b9e86f9466e84f53e4ff01fabbc24",
+    "eligible_features": 660560,
+    "eligible_tf_df_sha256": "4790eeeab1bca8f5740fe53973da272372143019e9692203543f447b6e5c5610",
+    "ordered_train_text_sha256": "e7ab9a26ec22a9236cd09930731aea2d92668dfc36d9fe763f3f8be5986967ce",
+    "selection_changes_only_at_boundary": true,
+    "stable_replacements": 222,
+    "stable_rule": "raw TRAIN term frequency descending, Unicode code-point lexical ascending; output indices lexical ascending",
+    "stable_vocabulary_sha256": "4b11dee7a500951fa70afba3e0bed3e150409ca1e60b2bd5b61e2f570eeb8887",
+    "train_text_multiset_sha256": "6f00949077ce562b7742c8fbd55e4286ab6b697b500f307b9f0983405581869e",
+    "training_matrix": {
+      "columns": 50000,
+      "csr_storage_bytes": 146180992,
+      "nnz": 12125782,
+      "rows": 167901,
+      "zero_feature_rows": 0
+    }
+  },
+  "external_holdout_read": false,
+  "final_test_read": false,
+  "limitations": [
+    "Tie policy is diagnosed, not silently changed in G1.13.",
+    "Cross-machine cause requires matching TRAIN text and TF/DF fingerprints.",
+    "Stable vocabulary does not guarantee bit-identical floating-point IDF or classifier scores.",
+    "No raw URLs or vocabulary terms exported."
+  ],
+  "matches_previous_local_g13": {
+    "idf": true,
+    "training_matrix": true,
+    "vocabulary": true
+  },
+  "model_export": false,
+  "runtime": {
+    "packages": {
+      "idna": "3.20",
+      "joblib": "1.5.3",
+      "numpy": "2.3.5",
+      "scikit-learn": "1.8.0",
+      "scipy": "1.17.0",
+      "threadpoolctl": "3.6.0",
+      "tldextract": "5.3.0"
+    },
+    "python_version": "3.12.14"
+  },
+  "status": "AUDIT_ONLY",
+  "threshold_tuning": false,
+  "train_rows": 167901,
+  "version": "url-ngram-reproducibility-audit-v1"
+}
