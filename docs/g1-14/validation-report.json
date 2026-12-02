@@ -1,0 +1,30 @@
+{
+  "stage": "G1.14",
+  "date": "2026-12-02",
+  "training_tests": {
+    "passed": 140,
+    "failed": 0,
+    "new_tests": 12,
+    "seconds": 61.294
+  },
+  "reference_freeze": {
+    "status": "BLOCKED_RUNTIME_MISMATCH",
+    "source_python": "3.12.14",
+    "current_python": "3.12.16",
+    "plan_published": false
+  },
+  "windows_freeze": "PENDING_USER_RUN",
+  "final_test_contents_read": false,
+  "external_holdout_contents_read": false,
+  "model_materialized": false,
+  "checks": [
+    "Threshold float and float.hex preserved",
+    "No sample-file/network/classifier access in freeze integration test",
+    "Reject v1 representation or final-set-opened state",
+    "Reject checksum/code/protocol/input-manifest mismatches",
+    "Validate per-source budgets and confusion-matrix-derived FPR/recall",
+    "Validate TRAIN totals and source-class weights",
+    "Reject duplicate/missing operating points and nonfinite thresholds",
+    "Atomic publication and no overwrite"
+  ]
+}
