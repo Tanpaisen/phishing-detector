@@ -1,0 +1,32 @@
+{
+  "stage": "G1.13-v2",
+  "date": "2026-12-01",
+  "training_tests_passed": 128,
+  "new_tests": 16,
+  "failed": 0,
+  "test_seconds": 71.576,
+  "windows_execution": "PENDING_USER_RUN",
+  "checks": [
+    "Explicit frequency-then-Unicode-lexical selection",
+    "Document-order invariance of vocabulary",
+    "Fit/transform column alignment",
+    "Random small-corpus frequency oracle",
+    "Version mismatch rejected",
+    "TF-IDF TRAIN-only and sparse classifier input",
+    "Frozen RF reproduction and source-class weights",
+    "ConvergenceWarning/checksum mismatch block publication",
+    "No final-set/network/model export in integration test",
+    "No overwrite"
+  ],
+  "reference_experiment": {
+    "completed": true,
+    "train_rows": 167901,
+    "vocabulary_matches_prior_audit": true,
+    "ordered_train_text_matches_prior_audit": true,
+    "rf_reproduced_g18": true,
+    "lr_converged": true,
+    "iterations": 7,
+    "final_test_read": false,
+    "external_holdout_read": false
+  }
+}
