@@ -1,0 +1,30 @@
+{
+  "stage": "G1.15",
+  "date": "2026-12-02",
+  "training_tests": {
+    "passed": 153,
+    "failed": 0,
+    "new_tests": 13,
+    "seconds": 46.582
+  },
+  "reference_scope": "Synthetic fixtures with full training, frozen-plan verification, private serialization and raw-URL prediction after reload.",
+  "real_data_materialization": "PENDING_WINDOWS_RUN_IN_FROZEN_ENVIRONMENT",
+  "current_reference_python": "3.12.16",
+  "user_plan_python": "3.14.8",
+  "final_test_read": false,
+  "external_holdout_read": false,
+  "checks": [
+    "Original-URL preprocessing matches frozen numeric/text representations",
+    "Plan reconstructed from verified G1.13 sources; rehashed gate edits rejected",
+    "Checksums and primary-source drift rejected before training",
+    "Exact representation fingerprints and confusion matrices required",
+    "AP/AUC absolute tolerance 1e-8; no threshold search",
+    "ConvergenceWarning stops publication",
+    "Artifact hash checked before locally generated joblib is reloaded",
+    "Reloaded predictions compared at absolute tolerance 1e-12 and checked against frozen validation gates",
+    "Corrupt artifact, changed predictions and validation failure clean staging",
+    "All output file hashes and copied plan bytes checked",
+    "No network or final-set reads in full integration test",
+    "No overwrite"
+  ]
+}
