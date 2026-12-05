@@ -1,0 +1,18 @@
+{
+  "stage": "G1.17",
+  "scope": "Documentation and design checks only; no new runtime implementation",
+  "checks": [
+    "Both evaluator code hashes match delivered code with Windows CRLF.",
+    "Uploaded report checksum and manifest links verified.",
+    "Eight confusion matrices and derived metrics validated.",
+    "Design preserves primary candidate and threshold; no model activation.",
+    "Design uses existing G0 risk enum; OpenAPI unchanged."
+  ],
+  "real_final_data_reopened": false,
+  "models_deserialized": false,
+  "inference_rerun": false,
+  "bootstrap_rerun": false,
+  "journal_independently_verified": false,
+  "previous_G1_16_tests_passed": 167,
+  "previous_tests_rerun_in_this_step": false
+}

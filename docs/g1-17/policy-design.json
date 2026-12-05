@@ -1,0 +1,27 @@
+{
+  "policy_version": "url-research-review-v1-draft",
+  "status": "DESIGN_ONLY_NOT_LOADABLE_RELEASE",
+  "deployment_approved": false,
+  "release_created": false,
+  "model_activated": false,
+  "candidate": "character_lr",
+  "artifact_set_id": "a18ebe53497e46225fdf0c13f4fe3d8e56025e97cd8d7dd8b545789c46050035",
+  "score_type": "MODEL_SCORE",
+  "calibration_version": null,
+  "positive_class": 1,
+  "classification_threshold": 0.9772642652329796,
+  "high_risk_threshold": 0.9772642652329796,
+  "comparison_operator": ">=",
+  "threshold_basis": "Frozen primary operating point from G1.14; no post-test reselection.",
+  "secondary_operating_point_role": "Research reporting only, not an automatic low-risk boundary or production fallback.",
+  "below_threshold_risk": "NEEDS_REVIEW",
+  "below_threshold_label": "LEGITIMATE",
+  "low_risk_enabled": false,
+  "verified_requires": "Exact independently verified active indicator match; model score alone never qualifies.",
+  "explanation_policy": "UNAVAILABLE until a validated explainer is implemented; never fabricate SHAP.",
+  "scope": [
+    "URL",
+    "QR_URL"
+  ],
+  "runtime_configuration": false
+}
