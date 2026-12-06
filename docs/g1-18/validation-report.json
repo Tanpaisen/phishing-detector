@@ -1,0 +1,39 @@
+{
+  "stage": "G1.18",
+  "status": "OFFLINE_IMPLEMENTATION_TESTED_SYNTHETIC_ONLY",
+  "command": "python -m unittest discover -s services/training/tests -v",
+  "tests_passed": 183,
+  "new_tests": 16,
+  "failures": 0,
+  "duration_seconds": 105.895,
+  "runtime": {
+    "python_version": "3.12.16",
+    "packages": {
+      "scikit-learn": "1.8.0",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "joblib": "1.5.3",
+      "threadpoolctl": "3.6.0",
+      "idna": "3.20",
+      "tldextract": "5.3.0"
+    }
+  },
+  "fresh_process_cli_tested": true,
+  "windows_execution_performed_here": false,
+  "real_models_deserialized": false,
+  "real_final_sets_read": false,
+  "real_inference_performed_here": false,
+  "api_integration_performed": false,
+  "deployment_approved": false,
+  "checks": [
+    "Synthetic sealed G1.15 pipeline load; hash/runtime gates before deserialize",
+    "Same checked bytes deserialized; only candidate loaded once for repeated calls",
+    "No dataset/RF artifact/network access during successful integration test",
+    "Exact threshold and adjacent float boundary, reject-all threshold",
+    "Malformed score/shape/probability sum, invalid URL, missing model and busy gate",
+    "Sanitized prediction failure, lock released after failure",
+    "Bounded JSONL, Unicode input, duplicate/unknown keys and no URL echo",
+    "Fresh subprocess CLI with temporary synthetic artifacts",
+    "Frozen runtime/hash/class order/vocabulary-IDF mismatch rejected"
+  ]
+}
