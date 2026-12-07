@@ -1,0 +1,21 @@
+{
+  "stage": "G1.20",
+  "status": "BENCHMARK_TOOL_TESTED_NOT_A_LAPTOP_MEASUREMENT",
+  "tests_passed": 10,
+  "failures": 0,
+  "command": "python -m unittest discover -s scripts/g1_20/tests -v",
+  "python": "3.12.16",
+  "psutil": "7.2.2",
+  "real_model_or_final_dataset_read": false,
+  "user_service_benchmarked_here": false,
+  "checks": [
+    "Success-only throughput and latency; separate rejection/error outcomes",
+    "Linear quantiles and empty successful sets",
+    "Pinned identity, score and risk contract; request ID consistency",
+    "Local HTTP fixture, bounded response, no redirect",
+    "Exactly 24 attempts per case and 53 calls across protocol",
+    "Preflight failures leave report; output cannot overwrite",
+    "No URL/token exported",
+    "Process RSS sampling and unavailable state"
+  ]
+}
