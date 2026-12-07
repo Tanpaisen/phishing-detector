@@ -1,0 +1,40 @@
+{
+  "stage": "G1.16",
+  "status": "IMPLEMENTATION_VALIDATED_SYNTHETIC_ONLY",
+  "date": "2026-12-03",
+  "runtime": {
+    "python_version": "3.12.16",
+    "packages": {
+      "scikit-learn": "1.8.0",
+      "numpy": "2.3.5",
+      "scipy": "1.17.0",
+      "joblib": "1.5.3",
+      "threadpoolctl": "3.6.0",
+      "idna": "3.20",
+      "tldextract": "5.3.0"
+    }
+  },
+  "command": "python -m unittest discover -s services/training/tests -v",
+  "tests_passed": 167,
+  "new_tests": 14,
+  "failures": 0,
+  "duration_seconds": 92.565,
+  "cli_help_checked": true,
+  "real_phiusiil_test_read": false,
+  "real_external_holdout_read": false,
+  "uploaded_real_artifacts_deserialized": false,
+  "real_final_evaluation_performed": false,
+  "model_activation_performed": false,
+  "coverage": [
+    "End-to-end synthetic frozen-plan and artifact evaluation without fitting, networking or threshold search",
+    "STARTED journal exists before the first final-file hash/read",
+    "Successful report/manifest and durable completion links",
+    "Failed final checksum/prediction preserve history and clean output",
+    "Repeat attempt with a different output blocked",
+    "Corrupted artifact and rehashed threshold/missing-validation-source edits blocked before deserialization",
+    "Domain overlap blocks scoring; input mutation during scoring prevents publication",
+    "Group multiplicity and paired bootstrap compared with independent expanded-row oracle",
+    "Reordered rows produce identical group-bootstrap results",
+    "Undefined metrics and insufficient valid replicate intervals handled explicitly"
+  ]
+}
