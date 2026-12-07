@@ -61,6 +61,14 @@ class WorkerTests(unittest.TestCase):
             with self.assertRaisesRegex(WorkerError,'INFERENCE_FAILED'):w.predict('exit')
             self.assertFalse(w.available())
         finally:w.stop()
+    def test_forwarded_budget_can_only_shorten_worker_deadline(self):
+        w=ResearchWorker('ok',PROFILE,timeout=8,load_timeout=10,target=child_fixture);w.start()
+        try:
+            with self.assertRaisesRegex(WorkerError,'INVALID_DEADLINE'):w.predict('ok',timeout=0)
+            started=time.monotonic()
+            with self.assertRaisesRegex(WorkerError,'AI_TIMEOUT'):w.predict('slow',timeout=.05)
+            self.assertLess(time.monotonic()-started,2);self.assertFalse(w.available())
+        finally:w.stop()
     def test_load_failure(self):
         w=ResearchWorker('load-fail',PROFILE,load_timeout=10,target=child_fixture)
         with self.assertRaisesRegex(WorkerError,'MODEL_LOAD_FAILED'):w.start()
@@ -72,7 +80,7 @@ class FakeWorker:
     def start(self):self.ready=True
     def stop(self):self.ready=False;self.release.set()
     def available(self):return self.ready
-    def predict(self,url):
+    def predict(self,url,timeout=None):
         self.calls+=1
         if self.mode=='wait':self.entered.set();self.release.wait(3)
         if self.mode=='invalid':return {**result(),'raw_url':'SECRET'}
@@ -138,6 +146,12 @@ class HTTPTests(unittest.TestCase):
                     self.assertEqual(second.status_code,503);self.assertEqual(self.worker.calls,1)
                     self.worker.release.set()
         asyncio.run(run())
+    def test_invalid_deadline_header_rejected_before_prediction(self):
+        with TestClient(self.app) as c:
+            for value in ('0','-1','8001','nan','1.5','9999999999'):
+                response=c.post('/internal/v1/research/url/predict',headers={**self.headers,'X-Inference-Timeout-Ms':value},json={'url':'https://example.com'})
+                self.assertEqual(response.status_code,422)
+        self.assertEqual(self.worker.calls,0)
     def test_disabled_and_invalid_configuration(self):
         with TestClient(create_app({})) as c:self.assertEqual(c.get('/internal/v1/research/ready').status_code,503)
         with self.assertRaises(ValueError):create_app({**self.config,'RESEARCH_SERVICE_TOKEN':'short'})
@@ -185,13 +199,18 @@ class RealSyntheticStackTests(unittest.TestCase):
                     if r is not None and r.status_code==200:break
                     if node.poll() is not None:raise AssertionError(node.stderr.read().decode())
                     if time.monotonic()>end:raise AssertionError('stack readiness timeout')
-                    time.sleep(.1)
+                    time.sleep(.75)
                 r=client.post(url+'/url/predict',headers=headers,json={'url':'https://bücher.de/AbC?A=1'})
                 self.assertEqual(r.status_code,200,r.text)
                 value=r.json();self.assertEqual(value['artifact_manifest_sha256'],profile['artifact_manifest_sha256'])
                 self.assertEqual(value['threshold'],profile['threshold']);self.assertFalse(value['model_activated'])
                 self.assertEqual(value['risk_level'],'HIGH_RISK' if value['score']>=value['threshold'] else 'NEEDS_REVIEW')
                 self.assertEqual(r.headers['x-request-id'],value['request_id']);self.assertNotIn('bücher',r.text)
+                with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+                    futures=[pool.submit(client.post,url+'/url/predict',headers=headers,json={'url':f'https://example.com/?case={i}'}) for i in range(4)]
+                    replies=[future.result(timeout=15) for future in futures]
+                self.assertEqual([reply.status_code for reply in replies],[200]*4)
+                self.assertTrue(all(reply.headers.get('x-research-scheduler')=='bounded-fifo-v1' for reply in replies))
         finally:
             if node is not None:
                 node.terminate()

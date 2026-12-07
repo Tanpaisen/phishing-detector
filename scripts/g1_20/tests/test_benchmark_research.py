@@ -43,13 +43,13 @@ class Tests(unittest.TestCase):
     self.assert_token=self.headers.get('X-Research-Token')
     data=json.dumps(response()).encode() if mode[0]=='success' else b'x'*65537
     status=302 if mode[0]=='redirect' else 200
-    self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('X-Request-ID',ID)
+    self.send_response(status);self.send_header('Content-Type','application/json');self.send_header('X-Request-ID',ID);self.send_header('X-Research-Scheduler','bounded-fifo-v1')
     self.send_header('Content-Length',str(len(data)));self.send_header('Location','http://example.com/');self.end_headers();self.wfile.write(data)
   server=ThreadingHTTPServer(('127.0.0.1',0),Handler);server.daemon_threads=True
   thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
   client=b.Client('private-token',PROFILE,server.server_port)
   try:
-   self.assertEqual(client.call(0)['outcome'],'success')
+   measured=client.call(0);self.assertEqual(measured['outcome'],'success');self.assertEqual(measured['server_scheduler'],'bounded-fifo-v1')
    mode[0]='oversize';self.assertEqual(client.call(1)['outcome'],'contract_error')
    mode[0]='redirect';self.assertNotEqual(client.call(2)['outcome'],'success')
    self.assertEqual(len(calls),3)

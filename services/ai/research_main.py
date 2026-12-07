@@ -119,6 +119,11 @@ def create_app(config=None, worker_factory=ResearchWorker):
 
     @app.post('/internal/v1/research/url/predict')
     async def predict(request:Request):
+        started=asyncio.get_running_loop().time()
+        budget_header=request.headers.get('X-Inference-Timeout-Ms','8000')
+        if not re.fullmatch(r'[0-9]{1,4}',budget_header) or not 1 <= int(budget_header) <= 8000:
+            return response(request,422,'INVALID_INPUT')
+        budget_ms=int(budget_header)
         if request.headers.get('content-type','').split(';')[0].strip().lower()!='application/json':
             return response(request,415,'UNSUPPORTED_MEDIA_TYPE')
         if request.headers.get('content-encoding','identity')!='identity':return response(request,415,'UNSUPPORTED_MEDIA_TYPE')
@@ -135,8 +140,10 @@ def create_app(config=None, worker_factory=ResearchWorker):
             return response(request,422,'INVALID_INPUT')
         if startup_error or worker is None or not worker.available():return response(request,503,startup_error or 'MODEL_NOT_READY')
         if tasks:return response(request,503,'INFERENCE_BUSY')
+        remaining=budget_ms/1000-(asyncio.get_running_loop().time()-started)
+        if remaining<=0:return response(request,504,'AI_TIMEOUT')
         # A cancelled HTTP caller cannot release the worker gate early; predict owns it.
-        task=asyncio.create_task(asyncio.to_thread(worker.predict,body['url']))
+        task=asyncio.create_task(asyncio.to_thread(worker.predict,body['url'],remaining))
         tasks.add(task)
         def consume(done):
             tasks.discard(done)

@@ -61,7 +61,7 @@ class Client:
     def close(self):
         if self.connection is not None:self.connection.close();self.connection=None
     def call(self,index=None):
-        started=time.perf_counter();status=None
+        started=time.perf_counter();status=None;scheduler=None
         try:
             if self.connection is None:self.connection=http.client.HTTPConnection('127.0.0.1',self.port,timeout=12)
             ready=index is None
@@ -69,6 +69,8 @@ class Client:
             body=None if ready else json.dumps({'url':synthetic_url(index)},ensure_ascii=False).encode('utf-8')
             self.connection.request('GET' if ready else 'POST','/api/v1/research/ready' if ready else '/api/v1/research/url/predict',body,headers)
             response=self.connection.getresponse();status=response.status
+            marker=response.getheader('X-Research-Scheduler')
+            scheduler=marker if marker=='bounded-fifo-v1' else None
             data=response.read(65537)
             if len(data)>65536 or response.getheader('Content-Type','').split(';')[0].lower()!='application/json':
                 outcome='contract_error';self.close()
@@ -77,7 +79,7 @@ class Client:
         except (TimeoutError,socket.timeout):outcome='transport_timeout';self.close()
         except (OSError,http.client.HTTPException):outcome='transport_error';self.close()
         except (ValueError,TypeError,KeyError,RecursionError):outcome='contract_error';self.close()
-        return {'outcome':outcome,'http_status':status,'latency_ms':(time.perf_counter()-started)*1000}
+        return {'outcome':outcome,'http_status':status,'server_scheduler':scheduler,'latency_ms':(time.perf_counter()-started)*1000}
 
 
 def percentile(values,q):
@@ -197,7 +199,7 @@ def main():
     a=p.parse_args()
     try:r=run(a.config,a.output,a.node_pid,a.ai_pid)
     except OSError:print(json.dumps({'error':'OUTPUT_UNAVAILABLE_OR_ALREADY_EXISTS'}));return 1
-    print(json.dumps({'status':r['status'],'cases':r['cases'],'memory':r['memory']},ensure_ascii=False,indent=2))
+    print(json.dumps({'status':r['status'],'server_scheduler':r.get('readiness_before',{}).get('server_scheduler'),'cases':r['cases'],'memory':r['memory']},ensure_ascii=False,indent=2))
     return 0 if r['status']=='MEASUREMENT_COMPLETE' else 1
 
 if __name__=='__main__':raise SystemExit(main())

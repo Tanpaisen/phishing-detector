@@ -83,7 +83,7 @@ test('research single admission and operator rate limit', async () => {
     calls++; entered(); await wait; res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(result(String(req.headers['x-request-id']))));
   });
   const aiUrl = await listen(upstream); const app = express();
-  app.use('/research', createResearchRouter({ enabled: true, aiUrl, serviceToken, clientToken, profile, rateLimit: 2 }));
+  app.use('/research', createResearchRouter({ enabled: true, aiUrl, serviceToken, clientToken, profile, rateLimit: 2, queueCapacity: 0 }));
   const gateway = createServer(app); const base = await listen(gateway);
   const post = () => fetch(base + '/research/url/predict', { method: 'POST', headers: { 'X-Research-Token': clientToken, 'Content-Type': 'application/json' }, body: '{"url":"https://example.com"}' });
   try {
@@ -102,13 +102,19 @@ test('disabled router and fail-closed configuration', async () => {
   try { assert.equal((await fetch(base + '/research/ready')).status, 404); } finally { await close(server); }
 });
 
-test('client disconnect aborts upstream without retry', async () => {
+test('active disconnect drains upstream before next queued inference', async () => {
   const { request } = await import('node:http');
-  let entered: () => void = () => {}, disconnected: () => void = () => {};
+  let entered: () => void = () => {}, release: () => void = () => {};
   const seen = new Promise<void>(r => { entered = r; });
-  const aborted = new Promise<void>(r => { disconnected = r; });
-  let calls = 0;
-  const upstream = createServer((_req, res) => { calls++; res.on('close', disconnected); entered(); });
+  const wait = new Promise<void>(r => { release = r; });
+  let calls = 0, prematureAbort = false;
+  const upstream = createServer(async (req, res) => {
+    calls++; res.on('close', () => { if (!res.writableEnded) prematureAbort = true; });
+    if (calls === 1) { entered(); await wait; }
+    assert.ok(Number(req.headers['x-inference-timeout-ms']) > 0);
+    assert.ok(Number(req.headers['x-inference-timeout-ms']) <= 8000);
+    res.setHeader('Content-Type','application/json'); res.end(JSON.stringify(result(String(req.headers['x-request-id']))));
+  });
   const aiUrl = await listen(upstream); const app = express();
   app.use('/research', createResearchRouter({ enabled: true, aiUrl, serviceToken, clientToken, profile }));
   const gateway = createServer(app); const base = await listen(gateway);
@@ -116,9 +122,63 @@ test('client disconnect aborts upstream without retry', async () => {
   caller.on('error', () => {});
   try {
     caller.end('{"url":"https://example.com"}'); await seen; caller.destroy();
-    let timeout: ReturnType<typeof setTimeout>;
-    try { await Promise.race([aborted, new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('abort timeout')), 2000); })]); }
-    finally { clearTimeout(timeout!); }
-    assert.equal(calls, 1);
-  } finally { caller.destroy(); await close(gateway); await close(upstream); }
+    const second = fetch(base + '/research/url/predict', { method:'POST', headers:{'X-Research-Token':clientToken,'Content-Type':'application/json'},body:'{"url":"https://example.com"}' });
+    await new Promise(r => setTimeout(r, 30)); assert.equal(calls, 1); assert.equal(prematureAbort, false);
+    release(); assert.equal((await second).status,200); assert.equal(calls,2);
+  } finally { release(); caller.destroy(); await close(gateway); await close(upstream); }
+});
+
+test('four overlapping predictions succeed serially; fifth is rejected when queue full', async () => {
+  let entered: () => void = () => {}, release: () => void = () => {};
+  const seen = new Promise<void>(r => { entered = r; }), wait = new Promise<void>(r => { release = r; });
+  let calls=0, active=0, peak=0;
+  const upstream = createServer(async (req,res) => {
+    calls++; active++; peak=Math.max(peak,active);
+    if(calls===1){entered();await wait;}
+    active--;res.setHeader('Content-Type','application/json');res.end(JSON.stringify(result(String(req.headers['x-request-id']))));
+  });
+  const aiUrl=await listen(upstream);const app=express();
+  app.use('/research',createResearchRouter({enabled:true,aiUrl,serviceToken,clientToken,profile}));
+  const gateway=createServer(app),base=await listen(gateway);
+  const post=()=>fetch(base+'/research/url/predict',{method:'POST',headers:{'X-Research-Token':clientToken,'Content-Type':'application/json'},body:'{"url":"https://example.com"}'});
+  try {
+    const first=post();await seen;
+    const rest=[post(),post(),post(),post()];const rejected=await Promise.race(rest);
+    assert.equal(rejected.status,503);assert.equal((await rejected.clone().json()).error.code,'INFERENCE_BUSY');
+    release();const results=await Promise.all([first,...rest]);
+    assert.equal(results.filter(r=>r.status===200).length,4);assert.equal(calls,4);assert.equal(peak,1);
+    assert.ok(results.every(r=>r.headers.get('x-research-scheduler')==='bounded-fifo-v1'));
+  } finally {release();await close(gateway);await close(upstream);}
+});
+
+test('queued request deadline is not reset and near-expired request never reaches AI', async () => {
+  let entered: () => void = () => {}; const seen=new Promise<void>(r=>{entered=r;}); let calls=0;
+  const upstream=createServer(()=>{calls++;entered();});
+  const aiUrl=await listen(upstream);const app=express();
+  app.use('/research',createResearchRouter({enabled:true,aiUrl,serviceToken,clientToken,profile,timeoutMs:100}));
+  const gateway=createServer(app),base=await listen(gateway);
+  const post=()=>fetch(base+'/research/url/predict',{method:'POST',headers:{'X-Research-Token':clientToken,'Content-Type':'application/json'},body:'{"url":"https://example.com"}'});
+  try {
+    const first=post();await seen;const second=post();
+    const replies=await Promise.all([first,second]);assert.deepEqual(replies.map(r=>r.status),[504,504]);assert.equal(calls,1);
+  } finally {await close(gateway);await close(upstream);}
+});
+
+test('worker budget shrinks by time already spent queued', async () => {
+  let entered: () => void = () => {}, release: () => void = () => {};
+  const seen=new Promise<void>(r=>{entered=r;}),wait=new Promise<void>(r=>{release=r;});const budgets:number[]=[];
+  const upstream=createServer(async(req,res)=>{
+    budgets.push(Number(req.headers['x-inference-timeout-ms']));
+    if(budgets.length===1){entered();await wait;}
+    res.setHeader('Content-Type','application/json');res.end(JSON.stringify(result(String(req.headers['x-request-id']))));
+  });
+  const aiUrl=await listen(upstream);const app=express();
+  app.use('/research',createResearchRouter({enabled:true,aiUrl,serviceToken,clientToken,profile,timeoutMs:1000}));
+  const gateway=createServer(app),base=await listen(gateway);
+  const post=()=>fetch(base+'/research/url/predict',{method:'POST',headers:{'X-Research-Token':clientToken,'Content-Type':'application/json'},body:'{"url":"https://example.com"}'});
+  try {
+    const first=post();await seen;const second=post();await new Promise(r=>setTimeout(r,100));release();
+    assert.deepEqual((await Promise.all([first,second])).map(r=>r.status),[200,200]);
+    assert.equal(budgets.length,2);assert.ok(budgets[1]!<budgets[0]!-50);
+  } finally {release();await close(gateway);await close(upstream);}
 });

@@ -1,3 +1,4 @@
+import { ResearchQueue, QueueError } from './research-queue.js';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import express, { type ErrorRequestHandler } from 'express';
@@ -36,7 +37,7 @@ export function validResearchResult(v: unknown, profile: RecordValue, requestId:
 }
 
 type Options = { enabled?: boolean; aiUrl?: string; serviceToken?: string; clientToken?: string;
-  profile?: unknown; timeoutMs?: number; rateLimit?: number };
+  profile?: unknown; timeoutMs?: number; rateLimit?: number; queueCapacity?: number };
 
 async function boundedJSON(response: Response): Promise<unknown> {
   if (!response.headers.get('content-type')?.toLowerCase().startsWith('application/json') || !response.body) throw new Error('CONTRACT');
@@ -71,10 +72,11 @@ export function createResearchRouter(options: Options = {}) {
   try { target = new URL(aiUrl ?? ''); } catch { throw new Error('RESEARCH_CONFIG_INVALID'); }
   if (target.protocol !== 'http:' || !['127.0.0.1', '[::1]', 'localhost'].includes(target.hostname) ||
       target.username || target.password || target.search || target.hash || target.pathname !== '/') throw new Error('RESEARCH_CONFIG_INVALID');
-  let active = false; let count = 0; let until = 0;
+  const queue = new ResearchQueue(options.queueCapacity ?? 3);
+  let count = 0; let until = 0;
   const error = (id: string, code: string) => ({ request_id: id, error: { code, message: 'Không thể xử lý yêu cầu suy luận nghiên cứu.' } });
   router.use((req, res, next) => {
-    res.locals.requestId = randomUUID(); res.set('X-Request-ID', res.locals.requestId); res.set('Cache-Control', 'no-store');
+    res.locals.requestId = randomUUID(); res.set('X-Request-ID', res.locals.requestId); res.set('Cache-Control', 'no-store'); res.set('X-Research-Scheduler', 'bounded-fifo-v1');
     const token = req.get('X-Research-Token') ?? '';
     if (Buffer.byteLength(token) !== Buffer.byteLength(clientToken) || !timingSafeEqual(Buffer.from(token), Buffer.from(clientToken))) {
       res.status(401).json(error(res.locals.requestId, 'UNAUTHORIZED')); return;
@@ -93,16 +95,25 @@ export function createResearchRouter(options: Options = {}) {
         Array.from(req.body.url).length < 1 || Array.from(req.body.url).length > 4096)) {
       res.status(422).json(error(id, 'INVALID_INPUT')); return;
     }
-    if (!ready && active) { res.set('Retry-After', '1'); res.status(503).json(error(id, 'INFERENCE_BUSY')); return; }
-    if (!ready) active = true;
+    const deadline = performance.now() + timeoutMs;
     const abort = new AbortController();
     const closed = () => { if (!res.writableEnded) abort.abort(); };
     res.on('close', closed);
-    const signal = AbortSignal.any([AbortSignal.timeout(timeoutMs), abort.signal]);
+    if (res.destroyed) abort.abort();
+    const deadlineSignal = AbortSignal.timeout(timeoutMs);
+    // A disconnected active prediction retains its lease until upstream settles/deadline.
+    const signal = ready ? AbortSignal.any([deadlineSignal, abort.signal]) : deadlineSignal;
+    let release: (() => void) | undefined;
     try {
+      if (!ready) release = await queue.acquire(deadline, abort.signal);
+      if (res.destroyed) return;
+      const remaining = Math.floor(deadline - performance.now());
+      const reserve = Math.min(1000, Math.max(1, Math.floor(timeoutMs / 10)));
+      if (remaining <= reserve) throw new QueueError('AI_TIMEOUT');
+      const workerBudget = Math.min(8000, remaining - reserve);
       const response = await fetch(new URL(ready ? '/internal/v1/research/ready' : '/internal/v1/research/url/predict', target), {
         method: ready ? 'GET' : 'POST', redirect: 'error', signal,
-        headers: { 'X-Service-Token': serviceToken, 'X-Request-ID': id, ...(!ready ? { 'Content-Type': 'application/json' } : {}) },
+        headers: { 'X-Service-Token': serviceToken, 'X-Request-ID': id, ...(!ready ? { 'Content-Type': 'application/json', 'X-Inference-Timeout-Ms': String(workerBudget) } : {}) },
         ...(!ready ? { body: JSON.stringify({ url: req.body.url }) } : {})
       });
       const data = await boundedJSON(response);
@@ -118,11 +129,16 @@ export function createResearchRouter(options: Options = {}) {
       res.json(data);
     } catch (caught: unknown) {
       if (res.destroyed) return;
-      const timedOut = signal.aborted && !abort.signal.aborted;
+      if (caught instanceof QueueError) {
+        if (caught.code === 'CLIENT_CANCELLED') return;
+        if (caught.code === 'INFERENCE_BUSY') res.set('Retry-After', '1');
+        res.status(caught.code === 'AI_TIMEOUT' ? 504 : 503).json(error(id, caught.code)); return;
+      }
+      const timedOut = deadlineSignal.aborted;
       const code = timedOut ? 'AI_TIMEOUT' : caught instanceof Error && caught.message === 'CONTRACT' ? 'AI_CONTRACT_ERROR' : 'AI_UNAVAILABLE';
       res.status(timedOut ? 504 : code === 'AI_CONTRACT_ERROR' ? 502 : 503).json(error(id, code));
     } finally {
-      res.off('close', closed); if (!ready) active = false;
+      res.off('close', closed); release?.();
     }
   };
   router.get('/ready', forward(true));

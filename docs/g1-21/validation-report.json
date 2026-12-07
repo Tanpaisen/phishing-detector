@@ -1,0 +1,44 @@
+{
+  "stage": "G1.21",
+  "status": "BOUNDED_QUEUE_IMPLEMENTATION_VALIDATED_SYNTHETIC_ONLY",
+  "node_tests": {
+    "passed": 12,
+    "failures": 0,
+    "duration_ms": 929.579607
+  },
+  "python_ai_tests": {
+    "passed": 23,
+    "failures": 0,
+    "duration_seconds": 6.824
+  },
+  "benchmark_tests": {
+    "passed": 10,
+    "failures": 0,
+    "duration_seconds": 0.524
+  },
+  "typescript_build": "PASS",
+  "queue": {
+    "active": 1,
+    "waiting": 3,
+    "policy": "FIFO after request body validation",
+    "gateway_deadline_ms": 10000,
+    "worker_max_budget_ms": 8000
+  },
+  "checks": [
+    "One active lease plus three waiters; full queue rejects fifth",
+    "FIFO ordering and idempotent release",
+    "Expired/cancelled waiter removed before dispatch",
+    "Active disconnected client does not prematurely release slot",
+    "Gateway deadline includes queue time and is not reset",
+    "Forwarded worker budget shrinks with queue delay",
+    "Worker budget timeout terminates worker; invalid header rejected",
+    "Real HTTP Node/FastAPI/spawned-worker test with four concurrent requests and synthetic sealed artifact",
+    "Benchmark measurement protocol unchanged; optional scheduler marker collected"
+  ],
+  "real_model_loaded_here": false,
+  "real_final_datasets_read": false,
+  "laptop_performance_after_change_measured": false,
+  "windows_execution_performed_here": false,
+  "model_threshold_changed": false,
+  "deployment_approved": false
+}

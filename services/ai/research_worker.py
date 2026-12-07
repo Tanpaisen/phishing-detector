@@ -77,13 +77,16 @@ class ResearchWorker:
     def available(self):
         return self.ready and self._process is not None and self._process.is_alive()
 
-    def predict(self, url):
+    def predict(self, url, timeout=None):
+        budget = self.timeout if timeout is None else min(self.timeout, timeout)
+        if not isinstance(budget, (int, float)) or not 0 < budget <= self.timeout:
+            raise WorkerError('INVALID_DEADLINE')
         if not self._gate.acquire(blocking=False):
             raise WorkerError('INFERENCE_BUSY')
         try:
             if not self.available():raise WorkerError('MODEL_NOT_READY')
             self._pipe.send(url)
-            if not self._pipe.poll(self.timeout):
+            if not self._pipe.poll(budget):
                 # Do not release admission while an unbounded background prediction continues.
                 self.stop()
                 raise WorkerError('AI_TIMEOUT')
