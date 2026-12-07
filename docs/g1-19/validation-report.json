@@ -1,0 +1,54 @@
+{
+  "stage": "G1.19",
+  "status": "RESEARCH_HTTP_IMPLEMENTATION_VALIDATED_SYNTHETIC_ONLY",
+  "python_tests": {
+    "command": "PYTHONPATH=services/ai python -m unittest discover -s services/ai/tests -v",
+    "passed": 21,
+    "failed": 0,
+    "duration_seconds": 6.292,
+    "legacy_inspection_tests_included": 11
+  },
+  "node_tests": {
+    "command": "npm test --prefix apps/api",
+    "passed": 6,
+    "failed": 0,
+    "duration_ms": 776.659963,
+    "legacy_inspection_test_included": true
+  },
+  "typescript_build": "PASS",
+  "full_stack_test": "HTTP Node gateway -> FastAPI -> spawned process -> synthetic sealed G1.15 pipeline; no mocked prediction in this test",
+  "runtime": {
+    "python": "3.12.16",
+    "node": "24.22.3",
+    "packages": {
+      "fastapi": "0.141.1",
+      "starlette": "1.6.0",
+      "httpx": "0.28.1",
+      "uvicorn": "0.52.1",
+      "scikit-learn": "1.8.0",
+      "numpy": "2.3.5",
+      "joblib": "1.5.3"
+    }
+  },
+  "target_windows_execution_performed_here": false,
+  "powershell_scripts_executed_here": false,
+  "powershell_scripts_reviewed_statically": true,
+  "target_fastapi_version_in_existing_requirements": "0.162.5",
+  "runtime_note": "Local HTTP libraries differ from the pinned Windows AI environment; run supplied tests there before starting the research services. ML runtime remains checked against each artifact.",
+  "real_artifacts_loaded": false,
+  "real_final_data_read": false,
+  "production_release_created": false,
+  "deployment_approved": false,
+  "checks": [
+    "Opt-in routes; separate operator/service tokens; Origin rejection",
+    "Profile identity/threshold and exact result schema checked by gateway",
+    "Bounded input/output bodies, rate limit, no redirects or retries",
+    "Spawn worker loads once, busy admission rejected without unbounded queue",
+    "Worker timeout terminates process and makes readiness false",
+    "Cancelled caller cannot free AI admission while prediction is unfinished",
+    "Client disconnect aborts Node upstream without retry",
+    "Input/upstream errors sanitized; no raw URL/token projected",
+    "Private config created outside repository without overwrite or printed tokens",
+    "Legacy inspection behavior/tests preserved"
+  ]
+}

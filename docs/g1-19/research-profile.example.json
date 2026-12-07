@@ -1,0 +1,10 @@
+{
+  "schema_version": "url-research-profile-v1",
+  "policy_version": "url-research-review-v1",
+  "model_name": "character_lr",
+  "threshold": 0.9772642652329796,
+  "artifact_manifest_sha256": "ef3a875cd7af20153be64df40858471b5852e9ffceccf5fa925e2d32dafce485",
+  "artifact_set_id": "a18ebe53497e46225fdf0c13f4fe3d8e56025e97cd8d7dd8b545789c46050035",
+  "plan_sha256": "8032fca55b08dd220d592c6db20e2c2da3731e494d39f837eccb16011abd17eb",
+  "model_sha256": "c63ff876fcef92512a77773860c6ea08543bf883d1c5ce68e3bb6e1e6b2ab4c8"
+}
