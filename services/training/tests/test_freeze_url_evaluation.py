@@ -12,7 +12,7 @@ class FreezeTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name)
         self.comparison=self.root/'comparison';self.dataset=self.root/'dataset';self.external=self.root/'external';self.output=self.root/'frozen'
         for p in (self.comparison,self.dataset,self.external):p.mkdir()
-        self.report=m.base.load_json(m.base.ROOT/'docs/g1-13-v2/reference-report.json')
+        self.report=m.base.load_json(m.base.ROOT/'docs/stable-character-models/reference-report.json')
         self.report['runtime']=m.base.environment();self.report['protocol']=m.g13.validate_protocol()
         self.manifest={'version':m.g13.VERSION,'files':{},'inputs':{},'code_sha256':{},'primary_sha256':'c'*64}
         for k,path in [('protocol_sha256',m.g13.PROTOCOL),('threshold_protocol_sha256',m.g13.thresholds.PROTOCOL)]:

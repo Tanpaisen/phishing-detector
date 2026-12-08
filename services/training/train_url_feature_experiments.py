@@ -12,7 +12,7 @@ from common import base,rows,output_dir,save_manifest,checked_file
 from phishing_core import url_feature_extensions as features
 
 VERSION='url-feature-experiments-v1'
-PROTOCOL=base.ROOT/'docs/g1-8/protocol.json'
+PROTOCOL=base.ROOT/'docs/feature-experiments/protocol.json'
 
 
 def validate_protocol():

@@ -10,7 +10,7 @@ import collect_url_validation_scores as collector
 from common import base, rows, output_dir, save_manifest
 ex = collector.ex
 VERSION = 'url-feature-collision-audit-v1'
-PROTOCOL = base.ROOT / 'docs/g1-12/protocol.json'
+PROTOCOL = base.ROOT / 'docs/feature-collision-audit/protocol.json'
 REPRESENTATIONS = ('baseline', 'baseline_plus_path_query')
 COHORTS = ('phiusiil_train', 'external_train', 'phiusiil_validation', 'external_reused_validation')
 KEY_RULE = 'finite nonnegative float64; signed zero canonicalized; big-endian bytes; no rounding or hash grouping'

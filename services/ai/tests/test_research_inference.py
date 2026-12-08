@@ -176,7 +176,7 @@ class RealSyntheticStackTests(unittest.TestCase):
             'artifact_set_id':manifest['artifact_set_id'],'model_sha256':manifest['files']['character-lr-v2.joblib'],
             'plan_sha256':manifest['plan_sha256'],'threshold':plan['operating_points']['character_lr']['0.01']['threshold']}
         path=fixture.f.root/'serving-profile.json';path.write_text(json.dumps(profile))
-        sys.path.insert(0,str(ROOT/'scripts/g1_19'))
+        sys.path.insert(0,str(ROOT/'scripts/research-serving'))
         import configure_local
         private=fixture.f.root/'private-config.json'
         self.assertEqual(configure_local.configure(fixture.artifacts,private,path)['status'],'LOCAL_RESEARCH_CONFIG_CREATED')

@@ -1,0 +1,28 @@
+# Documentation index
+
+Directories are named by function. Historical stage identifiers inside reports and protocols are preserved for reproducibility.
+
+- [system-design](system-design/README.md)
+- [url-dataset](url-dataset/README.md)
+- [url-baselines](url-baselines/README.md)
+- [baseline-diagnostics](baseline-diagnostics/README.md)
+- [external-data-review](external-data-review/README.md)
+- [external-evaluation](external-evaluation/README.md)
+- [multisource-training](multisource-training/README.md)
+- [multisource-diagnostics](multisource-diagnostics/README.md)
+- [feature-experiments](feature-experiments/README.md)
+- [threshold-analysis](threshold-analysis/README.md)
+- [inspection-performance](inspection-performance/README.md)
+- [lightgbm-comparison](lightgbm-comparison/README.md)
+- [feature-collision-audit](feature-collision-audit/README.md)
+- [character-models](character-models/README.md)
+- [vocabulary-audit](vocabulary-audit/README.md)
+- [stable-character-models](stable-character-models/README.md)
+- [evaluation-plan](evaluation-plan/README.md)
+- [model-artifacts](model-artifacts/README.md)
+- [final-evaluation](final-evaluation/README.md)
+- [research-policy](research-policy/README.md)
+- [offline-inference](offline-inference/README.md)
+- [research-serving](research-serving/README.md)
+- [research-performance](research-performance/README.md)
+- [inference-queue](inference-queue/README.md)

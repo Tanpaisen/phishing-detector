@@ -13,7 +13,7 @@ import analyze_url_thresholds as thresholds
 from common import base, rows, output_dir, save_manifest
 ex = collector.ex
 VERSION = 'url-lightgbm-comparison-v1'
-PROTOCOL = base.ROOT / 'docs/g1-11/protocol.json'
+PROTOCOL = base.ROOT / 'docs/lightgbm-comparison/protocol.json'
 SCENARIO = 'baseline_plus_path_query'
 LGB_VERSION = '4.6.0'
 ROUNDS = 300

@@ -68,8 +68,8 @@ class TrainingTests(unittest.TestCase):
         resources=inspect_url('https://example.com/')
         manifest={'status':'FROZEN','pipeline_version':'url-dataset-v1',
                   'runtime':{'preprocessing_version':resources['preprocessing_version'],**resources['resources']},
-                  'source':training.load_json(training.ROOT/'scripts/g1/source-lock.json'),
-                  'code_sha256':{'prepare_urls.py':training.sha(training.ROOT/'scripts/g1/prepare_urls.py'),
+                  'source':training.load_json(training.ROOT/'scripts/url-dataset/source-lock.json'),
+                  'code_sha256':{'prepare_urls.py':training.sha(training.ROOT/'scripts/url-dataset/prepare_urls.py'),
                                  'url_analysis.py':training.sha(training.ROOT/'services/ai/url_analysis.py')},
                   'files':{p.name:training.sha(p) for p in self.dataset.iterdir()}}
         manifest['files']['test.jsonl']='0'*64

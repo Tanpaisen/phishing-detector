@@ -17,7 +17,7 @@ import analyze_url_thresholds as thresholds
 from common import base, rows, output_dir, save_manifest
 ex = collector.ex
 VERSION = 'url-character-lr-comparison-v1'
-PROTOCOL = base.ROOT / 'docs/g1-13/protocol.json'
+PROTOCOL = base.ROOT / 'docs/character-models/protocol.json'
 SCENARIO = 'baseline_plus_path_query'
 VECTORIZER_PARAMS = {'analyzer': 'char', 'ngram_range': (3, 5), 'min_df': 2,
                      'max_df': 1.0, 'max_features': 50000, 'lowercase': False,

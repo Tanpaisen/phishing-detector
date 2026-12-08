@@ -10,7 +10,7 @@ import numpy as np
 import collect_url_validation_scores as collector
 from common import base,rows,checked_file,output_dir,save_manifest
 VERSION='url-threshold-study-v1'
-PROTOCOL=base.ROOT/'docs/g1-9/protocol.json'
+PROTOCOL=base.ROOT/'docs/threshold-analysis/protocol.json'
 CAPS=('0.001','0.005','0.01','0.02','0.05')
 FIXED=(0.5,0.6,0.7,0.8,0.9,0.95,0.99)
 SCENARIOS=collector.ex.features.SCENARIOS

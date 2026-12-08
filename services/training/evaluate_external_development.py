@@ -15,7 +15,7 @@ import joblib
 from threadpoolctl import threadpool_limits
 import train_url_baselines as base
 import diagnose_url_baselines as diagnostics
-sys.path.insert(0,str(base.ROOT/'scripts/g1_4'))
+sys.path.insert(0,str(base.ROOT/'scripts/data-review'))
 import external_urls as intake
 from common import output_dir,save_manifest,checked_file,rows,prep
 

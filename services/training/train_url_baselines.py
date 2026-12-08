@@ -73,10 +73,10 @@ def validate_manifest(directory: Path) -> dict:
     resources = {'preprocessing_version': current['preprocessing_version'], **current['resources']}
     if manifest['runtime'] != resources:
         raise TrainingError('Use the same Python/Unicode/IDNA/PSL environment as the G1.1 dataset.')
-    for name, path in [('prepare_urls.py', ROOT/'scripts/g1/prepare_urls.py'), ('url_analysis.py', ROOT/'services/ai/url_analysis.py')]:
+    for name, path in [('prepare_urls.py', ROOT/'scripts/url-dataset/prepare_urls.py'), ('url_analysis.py', ROOT/'services/ai/url_analysis.py')]:
         if manifest['code_sha256'][name] != sha(path):
             raise TrainingError('G1.1 pipeline code differs from frozen manifest.')
-    if manifest['source'] != load_json(ROOT/'scripts/g1/source-lock.json'):
+    if manifest['source'] != load_json(ROOT/'scripts/url-dataset/source-lock.json'):
         raise TrainingError('Dataset source differs from the approved G1.1 source lock.')
     # Do not open, hash, parse or score the final test file. Its stored hash is metadata only.
     for name in ('train.jsonl', 'validation.jsonl', 'report.json'):
