@@ -26,3 +26,5 @@ Directories are named by function. Historical stage identifiers inside reports a
 - [research-serving](research-serving/README.md)
 - [research-performance](research-performance/README.md)
 - [inference-queue](inference-queue/README.md)
+
+- [Giao diện nghiên cứu URL](research-web/README.md)

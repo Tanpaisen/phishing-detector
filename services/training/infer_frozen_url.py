@@ -15,6 +15,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
 from threadpoolctl import threadpool_limits
 import evaluate_frozen_urls as frozen
+from artifact_code_compat import code_matches
 
 m = frozen.m
 VERSION = 'url-offline-inference-v1'
@@ -91,7 +92,7 @@ def metadata(root, expected_manifest_sha256):
     paths = frozen.code_paths()
     require(set(paths) == set(manifest['code_sha256']), 'CODE_MISMATCH')
     for name,path in paths.items():
-        require(m.base.sha(path) == manifest['code_sha256'][name], 'CODE_MISMATCH')
+        require(code_matches(name, path, manifest['code_sha256'][name]), 'CODE_MISMATCH')
     require(set(report['model_artifacts_sha256']) == set(m.FILENAMES))
     for name, filename in m.FILENAMES.items():
         require(report['model_artifacts_sha256'][name] == manifest['files'][filename])

@@ -105,6 +105,29 @@ class OfflineArtifactTests(unittest.TestCase):
         self.assertEqual(len(rows),2);self.assertTrue(all(x['model_loaded'] for x in rows))
         self.assertTrue(all(x['schema_version']==s.VERSION for x in rows))
         self.assertNotIn('bücher',result.stdout.decode('utf-8'))
+    def test_historical_code_hashes_load_same_synthetic_model_without_retraining(self):
+        from artifact_code_compat import LAYOUT_TRANSITIONS
+        baseline=self.load().predict('https://example.com/')
+        model=self.root/s.m.FILENAMES['character_lr'];model_hash=s.m.base.sha(model)
+        manifest=json.loads((self.root/'manifest.json').read_text())
+        for name,pins in LAYOUT_TRANSITIONS.items():
+            manifest['code_sha256'][name]=pins['before'][0]
+        # Test fixture only: simulate a manifest sealed before the directory move.
+        (self.root/'manifest.json').write_text(json.dumps(manifest))
+        self.pin=s.m.base.sha(self.root/'manifest.json')
+        original=Path.open
+        def guard(path,*args,**kwargs):
+            if path.suffix in ('.jsonl','.csv'):raise AssertionError('dataset read')
+            return original(path,*args,**kwargs)
+        with patch.object(Path,'open',guard),patch.object(LogisticRegression,'fit',side_effect=AssertionError('fit')):
+            result=self.load().predict('https://example.com/')
+        self.assertEqual(result['score'],baseline['score'])
+        self.assertEqual(result['threshold'],baseline['threshold'])
+        self.assertEqual(s.m.base.sha(model),model_hash)
+        manifest['code_sha256']['train_url_baselines.py']='0'*64
+        (self.root/'manifest.json').write_text(json.dumps(manifest));self.pin=s.m.base.sha(self.root/'manifest.json')
+        with patch.object(s.joblib,'load',side_effect=AssertionError('unpickle')):
+            with self.assertRaisesRegex(s.InferenceError,'CODE_MISMATCH'):self.load()
     def test_wrong_pin_stops_before_deserialize(self):
         with patch.object(s.joblib,'load',side_effect=AssertionError('unpickle')):
             with self.assertRaisesRegex(s.InferenceError,'ARTIFACT_CHECKSUM_MISMATCH'):

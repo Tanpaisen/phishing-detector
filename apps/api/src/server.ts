@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import { createInspectionRouter } from "./url-inspection.js";
 import { createResearchRouter } from "./research-inference.js";
+import { createResearchWeb } from "./research-web.js";
 import { pool } from "./db.js";
 
 const app = express();
@@ -12,7 +13,12 @@ if (!Number.isInteger(port) || port < 1 || port > 65535) {
 }
 
 app.disable("x-powered-by");
-app.use("/api/v1/research", createResearchRouter());
+const researchRouter = createResearchRouter();
+if (process.env.RESEARCH_WEB_ENABLED === "1" && process.env.RESEARCH_INFERENCE_ENABLED !== "1") {
+  throw new Error("RESEARCH_WEB_REQUIRES_RESEARCH_INFERENCE");
+}
+app.use("/research", createResearchWeb(researchRouter, { port }));
+app.use("/api/v1/research", researchRouter);
 app.use("/api/v1/url", createInspectionRouter());
 
 // Kiểm tra tiến trình Backend đang hoạt động.

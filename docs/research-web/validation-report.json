@@ -1,0 +1,36 @@
+{
+  "scope": "local-research-web",
+  "node_tests": {
+    "passed": 15,
+    "failed": 0
+  },
+  "frontend_contract_tests": {
+    "passed": 3,
+    "failed": 0
+  },
+  "api_typescript_build": "passed",
+  "web_typescript_and_vite_build": "passed",
+  "chromium": {
+    "backend": "real Node research gateway with synthetic AI HTTP server",
+    "cases": [
+      "initial desktop render",
+      "needs review",
+      "high risk",
+      "invalid URL",
+      "busy",
+      "timeout",
+      "mobile 390px no horizontal overflow",
+      "no localStorage or sessionStorage",
+      "no JavaScript page errors"
+    ],
+    "status": "passed"
+  },
+  "real_model_evaluation_performed": false,
+  "research_dataset_read": false,
+  "powershell_launcher_executed": false,
+  "windows_smoke_test": "pending on user machine",
+  "notes": [
+    "Existing queue, score policy and model artifacts unchanged.",
+    "Local-only opt-in UI, not approved for public deployment."
+  ]
+}
