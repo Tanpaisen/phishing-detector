@@ -2,6 +2,8 @@
 
 G1.19 nối bộ suy luận G1.18 vào HTTP với profile đã khóa. Không huấn luyện, đổi ngưỡng, mở lại test/holdout, tạo scan trong DB hay phát hành model production. Hai file frozen `infer_frozen_url.py` và `url_analysis.py` không bị sửa.
 
+> **Cập nhật ghi chú vận hành, 2026-12-13.** README này mô tả G1.19. Hai điểm đã bị G1.21 thay thế và được sửa tại chỗ bên dưới: cách tiếp nhận request (hàng đợi 1 đang chạy + 3 chờ thay cho "chỉ một request") và hành vi khi client ngắt kết nối. Chi tiết nằm ở [inference-queue](../inference-queue/README.md). Luồng Node → FastAPI → worker với artifact thật đã được người dùng chạy trên Windows với `https://example.com/` (score khoảng 0.308354, NEEDS_REVIEW). Đó là smoke của luồng phần mềm, không phải đánh giá độ chính xác.
+
 ## Kiến trúc và endpoint
 
 - Node hiện có: `127.0.0.1:3001`, thêm router nghiên cứu chỉ khi bật cấu hình. Giữ nguyên inspect và các health endpoint.
@@ -26,9 +28,9 @@ POST nhận đúng `{"url":"https://example.com/"}`. Schema response nghiên c�
 - Node tạo request_id mới; AI trả cùng ID và Node kiểm lại. Token, URL và body không được ghi log bởi mã mới. Chạy Uvicorn với `--no-access-log`.
 - JSON body tối đa 64 KiB; URL tối đa 4096 Unicode code points. FastAPI đọc body có hạn 2 giây; gateway giới hạn cả phản hồi AI 64 KiB, không theo redirect.
 - Node hạn 60 request/phút cho token người vận hành (kể cả ready). Bộ đếm có kích thước cố định, không lập map IP không giới hạn. Vượt hạn: 429 và Retry-After.
-- Chỉ một request predict đang hoạt động tại gateway và một tác vụ tại AI, không xếp hàng suy luận vô hạn. Request tiếp theo: 503 INFERENCE_BUSY và Retry-After. Ready vẫn phản ánh model đã nạp, không phải số slot rảnh.
-- Worker có hạn 8 giây chờ kết quả; khi quá hạn, terminate/kill và thu hồi worker, trả 504 AI_TIMEOUT. Node có deadline upstream 10 giây. Thời gian OS dừng worker có thể thêm khoảng thu hồi ngắn; đây không phải SLA chính xác 8 giây.
-- Client ngắt kết nối: Node hủy fetch; tác vụ AI đã nhận vẫn giữ slot cho tới khi xong hoặc bị timeout. Không giải phóng slot sớm để tạo tác vụ nền chồng nhau.
+- Tiếp nhận request (từ G1.21): gateway cho **một request predict đang chạy cộng tối đa 3 request chờ theo FIFO**; chỉ khi cả bốn chỗ đã đầy mới trả 503 INFERENCE_BUSY và Retry-After. Hàng đợi có giới hạn, không vô hạn. Phía AI vẫn chỉ một tác vụ suy luận tại một thời điểm và từ chối việc chồng nhau. Ready vẫn phản ánh model đã nạp, không phải số chỗ rảnh. (Bản G1.19 ban đầu chỉ cho một request và trả busy ngay cho request thứ hai.)
+- Worker có hạn tối đa 8 giây chờ kết quả (từ G1.21 là phần còn lại của deadline Node, không vượt 8 giây); khi quá hạn, terminate/kill và thu hồi worker, trả 504 AI_TIMEOUT. Node có deadline 10 giây, từ G1.21 gồm cả thời gian chờ trong hàng đợi. Thời gian OS dừng worker có thể thêm khoảng thu hồi ngắn; đây không phải SLA chính xác 8 giây.
+- Client ngắt kết nối (từ G1.21): nếu đang chờ trong hàng đợi thì bị gỡ và không suy luận; nếu đã gửi sang AI thì Node bỏ việc trả kết quả cho client nhưng vẫn giữ chỗ cho tới khi upstream kết thúc hoặc hết deadline. Không giải phóng chỗ sớm để tạo tác vụ nền chồng nhau. (Bản G1.19 ban đầu hủy fetch; AI vẫn giữ slot.)
 - Sau timeout/crash/sai output, AI không ready, không tự restart hoặc retry URL. Khởi động lại service nghiên cứu sau khi xem lỗi. Init model có hạn 60 giây; fail thì ready503, không báo model_loaded=true.
 - Schema/identity/risk không hợp lệ: gateway502; AI không khả dụng503; timeout504; URL không hỗ trợ422. Error messages được thay bằng thông báo cố định, không relay traceback hoặc nội dung upstream.
 - Nạp profile và model lúc khởi động; không hot reload, không tự fallback RF. Muốn đổi cấu hình cần dừng và khởi động lại hai tiến trình.
@@ -116,4 +118,4 @@ Không thêm `.env`, file config riêng tư, node_modules, dist, dataset hay job
 
 ## Chưa kết luận
 
-Đã kiểm thử cơ chế giao tiếp và lỗi; chưa có benchmark tải với artifact thật trên laptop, chưa có SLA hoặc khả năng xử lý big data được chứng minh. Chưa triển khai public scan, UI, SHAP, SMS hoặc quản lý release production. Elasticsearch không nằm trong đường suy luận này. Bước tiếp theo là đo throughput/latency/RAM với luồng mới trên máy bạn và tiếp tục các điều kiện release/scan của G0.
+Đã kiểm thử cơ chế giao tiếp và lỗi. Sau G1.19, benchmark trên laptop Windows đã được đo hai lần: trước hàng đợi ([research-performance](../research-performance/README.md)) và sau hàng đợi ([inference-queue](../inference-queue/README.md)). Đó vẫn là burst 24 request tổng hợp mỗi ca, chưa phải SLA hay khả năng xử lý big data. Chưa có public scan, SHAP, SMS hoặc quản lý release production; giao diện React cục bộ nằm ở [research-web](../research-web/README.md). Elasticsearch không nằm trong đường suy luận này. Các điều kiện release/scan của G0 vẫn cần được tiếp tục.

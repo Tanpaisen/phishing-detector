@@ -9,7 +9,7 @@ Chạy trên luồng G1.19 đang bật. Không đổi service, rate limit, model
 - Closed-loop: mỗi lane gửi request tiếp khi request trước đã kết thúc. Kết nối HTTP riêng mỗi lane, tái sử dụng trong ca. Không phải phép đo open-loop arrival rate.
 - Model đã được service nạp trước: không đo startup latency. Wall time mỗi ca bao gồm tổ chức thread/kết nối; latency request bao gồm gửi HTTP, nhận/parse/kiểm hợp đồng.
 - Node giới hạn60/phút; request của cửa sổ trước vẫn tính vào hạn mức. Đợi ít nhất65 giây không gửi request nào trước phép đo, tránh terminal/browser/script khác gọi service trong thời gian đo. Không bỏ rate limit để làm đẹp kết quả.
-- Worker chỉ xử lý một tác vụ: concurrency4 có thể sinh nhiều503 INFERENCE_BUSY. Đó là hành vi giới hạn tải, không phải bốn inference worker chạy song song.
+- Tại thời điểm G1.20 (trước G1.21), gateway chỉ nhận một request và worker chỉ xử lý một tác vụ, nên concurrency 4 có thể sinh nhiều 503 INFERENCE_BUSY. Đó là hành vi giới hạn tải, không phải bốn inference worker chạy song song. Từ G1.21 gateway có hàng đợi 1 đang chạy + 3 chờ: cùng giao thức vẫn chỉ một worker suy luận; trong lượt đo Windows duy nhất sau G1.21, burst 4 đồng thời không có request nào bị từ chối ở cỡ 24 attempt, và latency thành công gồm thời gian chờ. Xem [inference-queue](../inference-queue/README.md).
 - Chỉ valid HTTP200 đúng profile, score và policy mới là success. Báo riêng busy, rate_limited, server_timeout, transport_timeout, transport_error, contract_error và các lỗi khác.
 - Throughput = số success / wall time toàn ca; latency thành công không bị trộn với phản hồi từ chối nhanh. Báo thêm latency toàn bộ attempt và số lượng/tỷ lệ từng outcome.
 - Quantile nội suy linear p50/p95/p99. 24 attempt/ca là phép đo nhỏ để xác minh vận hành, không đủ khẳng định tail latency ổn định hoặc SLA. Không chọn số đẹp nhất từ nhiều lần chạy.
@@ -58,6 +58,17 @@ Lấy mẫu mỗi100ms trên cây process Node/AI được chỉ định, bao g�
 Status MEASUREMENT_COMPLETE chỉ cho biết hai ca chạy xong và readiness cuối hợp lệ, không có nghĩa tất cả request thành công hay đã đạt tiêu chí production. Readiness cuối lỗi tạo MEASUREMENT_COMPLETE_SERVICE_NOT_READY. Lỗi trước phép đo vẫn tạo báo cáo PREFLIGHT_FAILED với mã outcome; không in token, URL hay exception có đường dẫn nhạy cảm.
 
 Gửi `research-performance-v1.json` để phân tích. Báo cáo chỉ có thông số tổng hợp, hashes profile, PIDs, cấu hình CPU/RAM và phiên bản hệ điều hành/Python; không gửi config chứa token.
+
+## Kết quả đo thực trên Windows, trước G1.21
+
+Do người dùng chạy trên Windows với artifact thật và gửi lại; báo cáo gốc được ghi ngoài repository, nên bảng dưới là bản ghi tổng hợp từ bản bàn giao ngày 2026-12-10. URL tổng hợp, 24 attempt mỗi ca, closed-loop, không retry.
+
+| Ca | Thành công / lần gửi | Busy | Throughput thành công | p50 thành công | p95 thành công |
+|---|---:|---:|---:|---:|---:|
+| Tuần tự | 24/24 | 0 | 21,14 req/s | 28,22 ms | 124,96 ms |
+| Đồng thời 4 | 6/24 | 18 | 17,55 req/s | 28,80 ms | 116,75 ms |
+
+Tổng RSS Node + AI lấy mẫu tối đa khoảng 168,45 MiB, chỉ 9 mẫu cách nhau 100 ms. Với ca đồng thời 4, throughput và p95 chỉ tính trên 6 request thành công; không so trực tiếp với lượt đo sau hàng đợi vì tập request thành công khác nhau. Lượt đo sau G1.21 nằm ở [inference-queue](../inference-queue/README.md). Đây không phải SLA, không phải đánh giá chất lượng mô hình và không chứng minh khả năng xử lý big data.
 
 ## Commit
 

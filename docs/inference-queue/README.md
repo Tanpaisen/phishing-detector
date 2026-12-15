@@ -80,7 +80,28 @@ Kiểm `server_scheduler` trong stdout hoặc `readiness_before.server_scheduler
 
 Đọc kết quả: tỷ lệ success/busy/timeout, throughput thành công, latency thành công **gồm chờ hàng đợi**, RAM lấy mẫu và readiness cuối. Queue có thể giảm busy nhưng tăng latency; không kết luận cải thiện chỉ vì có nhiều200 hơn.24 attempt/ca vẫn là mẫu nhỏ, chưa đủ SLA. Rate limit60/phút vẫn là giới hạn dài hạn, dù throughput lượt đo ngắn có thể trên20 request/s.
 
-Gửi `research-performance-queue-v1.json`. Chưa có số đo sau thay đổi trên laptop trong gói này. Không tuyên bố big data hoặc phê duyệt production.
+Gói patch G1.21 ban đầu chưa có số đo sau thay đổi; lượt đo thật đã được người dùng chạy và ghi ở mục tiếp theo. Không tuyên bố big data hoặc phê duyệt production.
+
+## Kết quả đo Windows sau khi bật hàng đợi
+
+Nguồn: file `research-performance-queue-v1.json` do người dùng chạy trên Windows với artifact thật và gửi lại, SHA-256 `b1a4c84cfe5133f7323f3ca1df0be91f4bb6a60df5577af86e055ec70500552f` (ghi trong bản bàn giao ngày 2026-12-10; file gốc nằm ngoài repository). Status `MEASUREMENT_COMPLETE`. Cùng giao thức G1.20: URL tổng hợp, 24 attempt mỗi ca, closed-loop, không retry.
+
+| Ca | Thành công / lần gửi | Busy | Throughput thành công | p50 thành công | p95 thành công |
+|---|---:|---:|---:|---:|---:|
+| Tuần tự | 24/24 | 0 | 11,50 req/s | 63,20 ms | 178,99 ms |
+| Đồng thời 4 | 24/24 | 0 | 24,08 req/s | 177,82 ms | 249,83 ms |
+
+Tổng RSS lấy mẫu khoảng 187,44 MiB (đỉnh gộp 196.542.464 byte, 19 mẫu hợp lệ, không lỗi lấy mẫu). Đây là RSS của cây process Node và AI được chỉ định; có thể đếm trùng shared pages, bỏ lỡ đỉnh ngắn và không đại diện tổng RAM máy.
+
+Đọc kết quả:
+
+- Burst concurrency 4 xử lý đủ 24 request thay vì từ chối 18 request như trước G1.21 (6/24, 18 busy).
+- Latency thành công sau hàng đợi **gồm thời gian chờ**, nên không so trực tiếp p95 này với p95 của 6 request thành công trước đây như cùng một tập.
+- Lượt tuần tự sau chậm hơn lượt trước (11,50 so với 21,14 req/s). Một lần chạy không đủ để xác định nguyên nhân; không kết luận hàng đợi làm chậm hay nhanh hơn.
+- 24 attempt mỗi ca chỉ là mẫu nhỏ: p95 mô tả, không phải SLA. 24,08 req/s trong một burst không phải khả năng phục vụ liên tục; rate limit 60/phút vẫn áp dụng.
+- Chưa đo tải kéo dài, cold start, nhiều độ dài URL, nhiều người dùng độc lập hay nhiều worker.
+
+`validation-report.json` của G1.21 giữ nguyên giá trị lúc tạo (trường `laptop_performance_after_change_measured: false` phản ánh môi trường tạo patch, không phản ánh lượt đo Windows ở trên).
 
 ## Commit sau khi kiểm thử
 

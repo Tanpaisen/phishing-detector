@@ -60,4 +60,12 @@ URL chỉ nằm trong state của React và body POST; không ghi localStorage, 
 5. Thu màn hình xuống 390px: hai khối xếp dọc, không tràn ngang.
 6. Xem Network: request trình duyệt không chứa X-Research-Token hoặc X-Service-Token.
 
-Các bài test tự động dùng dữ liệu tổng hợp; không mở tập test/holdout nghiên cứu thật. Kết quả mô hình thực cần xác nhận trên máy Windows của bạn bằng artifact đã chốt.
+Các bài test tự động dùng dữ liệu tổng hợp; không mở tập test/holdout nghiên cứu thật. Kết quả mô hình thực đã được xác nhận một lần trên máy Windows của người dùng, xem mục dưới.
+
+## Trạng thái xác nhận trên Windows (ghi ngày 2026-12-13)
+
+- Người dùng chạy giao diện này trên Windows với artifact thật (model `character_lr`, threshold 0.977264) qua launcher có `-Web`. Nhập `https://example.com/` hiển thị “Cần xác minh”, score khoảng 0.308354, khớp kết quả offline và HTTP đã có trước đó.
+- Nhập `https://exampl` trả HTTP 422 và thông báo URL không hợp lệ hoặc không hỗ trợ. Đây là trường hợp parser từ chối có chủ đích, không phải backend lỗi. Console trình duyệt có thể còn dòng lỗi của request trước dù request sau đã thành công.
+- Nguồn là ảnh và log người dùng gửi trong cuộc trao đổi, không phải log kiểm thử tự động trong repository. Một URL mẫu chỉ chứng minh luồng phần mềm chạy với artifact thật, không chứng minh độ chính xác của mô hình.
+- Chưa có log full regression trên Windows tại commit `3cf9ea7` (HEAD trước khi sửa tài liệu này). Muốn có log, chạy lại các lệnh ở mục “Cài đặt và kiểm tra”.
+- `validation-report.json` trong thư mục này giữ nguyên giá trị lúc tạo (`windows_smoke_test: pending on user machine`, `powershell_launcher_executed: false`). Đó là báo cáo lịch sử của bước kiểm thử tổng hợp, không được sửa thành kết quả test tự động; trạng thái hiện hành là mục này.
